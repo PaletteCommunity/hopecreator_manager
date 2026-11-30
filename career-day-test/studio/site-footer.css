@@ -1,0 +1,105 @@
+html {
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body {
+  height: auto;
+  overflow: visible;
+}
+
+html:has(#hc-root dialog[open]) { overflow-y: hidden; }
+
+#hc-root { height: auto; }
+
+#hc-root > #island-screen {
+  position: relative;
+  height: 100dvh;
+  overflow: clip;
+  isolation: isolate;
+}
+
+#hc-root #island-screen > :is(.island-controls, .my-card-dock, #toast),
+#hc-root #island-screen .connection-notice {
+  position: absolute;
+}
+
+#hc-root #island-screen .world {
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
+#hc-root .site-footer {
+  padding: 18px 16px max(24px, env(safe-area-inset-bottom));
+  background: #1837ae;
+  color: #f4f6ff;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+#hc-root .site-footer .footer-brands {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 4vw, 24px);
+  margin: 0 auto 24px;
+}
+
+#hc-root .site-footer .footer-brands img {
+  display: block;
+  height: auto;
+}
+
+#hc-root .site-footer .footer-brand-hope {
+  position: relative;
+  width: min(145px, 42vw);
+}
+
+#hc-root .site-footer .footer-brand-hope img {
+  width: 100%;
+  clip-path: inset(0 67% 0 0);
+}
+
+#hc-root .site-footer .footer-brand-hope .footer-hope-wordmark {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 33%);
+  filter: brightness(0) invert(1);
+}
+
+#hc-root .site-footer .footer-brand-palette { width: min(115px, 34vw); }
+
+#hc-root .site-footer .footer-brand-divider {
+  width: 1px;
+  height: 28px;
+  background: #ffffff52;
+}
+
+#hc-root .site-footer p { margin: 0; }
+
+#hc-root .site-footer .footer-copyright {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#hc-root .site-footer .footer-byline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 14px;
+  margin: 9px auto 12px;
+}
+
+#hc-root .site-footer .footer-byline span { white-space: nowrap; }
+
+#hc-root .site-footer .footer-notice {
+  max-width: 760px;
+  margin-inline: auto;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#hc-root .site-footer .footer-notice + .footer-notice { margin-top: 4px; }

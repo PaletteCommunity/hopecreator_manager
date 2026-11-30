@@ -32,7 +32,7 @@ const SAMPLE_CARDS = [...DEMOS, ...EXTRA_DEMO_NAMES.map((name, i) => ({ ...DEMOS
 for (const [key, value] of Object.entries(UI.colors)) document.documentElement.style.setProperty(`--ui-${key}`, value);
 function stored(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } }
 function keep(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { toast('기기 저장 공간을 확인해 주세요.'); } }
-function toast(message, duration = 3500) { const target = [...document.querySelectorAll('dialog[open]')].at(-1) || $('hc-root'); target.append($('toast')); $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').hidden = true, duration); }
+function toast(message, duration = 3500) { const target = [...document.querySelectorAll('dialog[open]')].at(-1) || $('island-screen'); target.append($('toast')); $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => $('toast').hidden = true, duration); }
 function notice(message) { $('connection-notice').textContent = message; $('connection-notice').hidden = !message; }
 const mate = id => MATES.find(m => m.id === id);
 const own = card => card && state.mine && card.id === state.mine.id;
@@ -46,8 +46,8 @@ function syncOnboarding() {
     return onboarding.show(step, editor.querySelector('.dialog-header'));
   }
   if (editor.open || drawing.open) return onboarding.show(null);
-  if (browseTipPending) return onboarding.show('browse', $('hc-root'));
-  onboarding.show(welcomeReady && !state.mine ? 'welcome' : null, $('hc-root'));
+  if (browseTipPending) return onboarding.show('browse', $('island-screen'));
+  onboarding.show(welcomeReady && !state.mine ? 'welcome' : null, $('island-screen'));
 }
 function finishBrowseTip() {
   if (!browseTipPending) return;

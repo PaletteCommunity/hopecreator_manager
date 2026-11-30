@@ -75,12 +75,12 @@
 #hc-root .onboarding-tip > button:hover { background: #efc96155; }
 #hc-root .onboarding-tip > button:focus-visible { outline: 2px solid #8c421a; outline-offset: -2px; }
 
-#hc-root > .onboarding-tip {
-  position: fixed;
+#island-screen > .onboarding-tip {
+  position: absolute;
   z-index: 45;
 }
 
-#hc-root > .onboarding-tip::after {
+#island-screen > .onboarding-tip::after {
   content: '';
   position: absolute;
   width: 10px;
@@ -90,24 +90,24 @@
   border-bottom: 1px solid #c98821;
 }
 
-#hc-root > .onboarding-tip[data-step="welcome"] {
+#island-screen > .onboarding-tip[data-step="welcome"] {
   inset-inline: 0;
   bottom: max(140px, calc(env(safe-area-inset-bottom) + 124px));
   margin-inline: auto;
 }
 
-#hc-root > .onboarding-tip[data-step="welcome"]::after {
+#island-screen > .onboarding-tip[data-step="welcome"]::after {
   bottom: -6px;
   left: calc(50% - 5px);
   transform: rotate(45deg);
 }
 
-#hc-root > .onboarding-tip[data-step="browse"] {
+#island-screen > .onboarding-tip[data-step="browse"] {
   left: max(14px, env(safe-area-inset-left));
   top: max(74px, calc(env(safe-area-inset-top) + 67px));
 }
 
-#hc-root > .onboarding-tip[data-step="browse"]::after {
+#island-screen > .onboarding-tip[data-step="browse"]::after {
   top: -6px;
   left: 23px;
   transform: rotate(225deg);
