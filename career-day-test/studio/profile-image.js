@@ -6,7 +6,7 @@ const imageCache = new Map();
 const SYSTEM = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const DISPLAY = `HCDisplay, ${SYSTEM}`;
 const BODY = `HCProfileBody, ${SYSTEM}`;
-const COLORS = { paper: '#fffdfa', surround: '#faf7f2', header: '#fff0e2', edge: '#e4ae88', rule: '#efe7de', text: '#292a2d', label: '#9e5736', muted: '#755440', accent: '#ed7940', portraitBackdrop: '#ffdfc1', tag: '#fff5eb', tagEdge: '#efd4bf', experience: '#fff6ec', dopamine: '#fff3d8', dopamineEdge: '#eab781', dopamineSpark: '#e67832' };
+const COLORS = { paper: '#fffdfa', surround: '#faf7f2', header: '#fff0e2', edge: '#e4ae88', text: '#292a2d', label: '#9e5736', muted: '#755440', accent: '#ed7940', portraitBackdrop: '#ffdfc1', dopamineSpark: '#e67832' };
 
 function rounded(ctx, x, y, width, height, radius) {
   const r = Math.max(0, Math.min(radius, width / 2, height / 2));
@@ -71,10 +71,10 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   const avatarX = content.x;
   const identityX = avatarX + avatarSize + 34;
   const identityWidth = content.x + content.width - identityX;
-  const dopamineBox = { width: identityWidth, inset: 22, lineHeight: 43 };
+  const dopamineLineHeight = 43;
   const dopamine = card.dopamine?.trim();
-  const dopamineLines = dopamine ? linesFor(ctx, card.dopamine, dopamineBox.width - dopamineBox.inset * 2, fonts.dopamineText) : [];
-  const dopamineHeight = dopamineLines.length ? 60 + dopamineLines.length * dopamineBox.lineHeight : 0;
+  const dopamineLines = dopamine ? linesFor(ctx, card.dopamine, identityWidth, fonts.dopamineText) : [];
+  const dopamineHeight = dopamineLines.length ? 44 + dopamineLines.length * dopamineLineHeight : 0;
   const nameLines = linesFor(ctx, card.name, identityWidth, fonts.name);
   const jobLines = card.jobInterest ? linesFor(ctx, card.jobInterest, identityWidth, fonts.job) : [];
   const identityTextHeight = nameLines.length * 84 + (jobLines.length ? 15 + jobLines.length * 46 : 0);
@@ -86,17 +86,16 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
     { kind: 'aspiration', label: PROFILE_LABELS.aspiration, value: card.attempts, mate: aspiration, image: aspirationImage },
     { kind: 'concern', label: PROFILE_LABELS.concern, value: card.concern },
   ].map((section, index) => {
-    const inset = section.kind === 'current' ? 26 : 0;
     const bodyFont = fonts.body;
     const lineHeight = 64;
-    const bodyLines = linesFor(ctx, section.value, content.width - inset * 2, bodyFont);
+    const bodyLines = linesFor(ctx, section.value, content.width, bodyFont);
     ctx.font = fonts.label; const labelWidth = ctx.measureText(section.label).width;
     const tagText = section.mate ? `${section.mate.name} · #${section.mate.value}` : '';
-    ctx.font = fonts.tag; const tagWidth = tagText ? Math.ceil(ctx.measureText(tagText).width) + 76 : 0;
-    const tagOnNextLine = !!tagWidth && labelWidth + tagWidth + 20 > content.width - inset * 2;
+    ctx.font = fonts.tag; const tagWidth = tagText ? Math.ceil(ctx.measureText(tagText).width) + 58 : 0;
+    const tagOnNextLine = !!tagWidth && labelWidth + tagWidth + 20 > content.width;
     const labelHeight = tagOnNextLine ? 105 : 58;
-    const height = inset * 2 + labelHeight + 12 + bodyLines.length * lineHeight;
-    return { ...section, inset, bodyFont, lineHeight, bodyLines, labelWidth, tagText, tagWidth, tagOnNextLine, labelHeight, height, gapBefore: index === 0 ? 0 : index === 1 ? 30 : 48 };
+    const height = labelHeight + 12 + bodyLines.length * lineHeight;
+    return { ...section, bodyFont, lineHeight, bodyLines, tagText, tagWidth, tagOnNextLine, labelHeight, height, gapBefore: index === 0 ? 0 : 34 };
   });
 
   const bodyTop = frame.y + headerHeight + 40;
@@ -107,9 +106,10 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   const frameHeight = canvas.height - frame.y * 2;
   ctx.save(); rounded(ctx, frame.x, frame.y, frame.width, frameHeight, frame.radius); ctx.clip();
   ctx.fillStyle = COLORS.paper; ctx.fillRect(frame.x, frame.y, frame.width, frameHeight);
-  ctx.fillStyle = COLORS.header; ctx.fillRect(frame.x, frame.y, frame.width, headerHeight);
+  const headerFade = ctx.createLinearGradient(0, frame.y, 0, frame.y + headerHeight);
+  headerFade.addColorStop(0, COLORS.header); headerFade.addColorStop(.55, COLORS.header); headerFade.addColorStop(1, COLORS.paper);
+  ctx.fillStyle = headerFade; ctx.fillRect(frame.x, frame.y, frame.width, headerHeight);
   ctx.fillStyle = COLORS.accent; ctx.beginPath(); ctx.moveTo(frame.x + frame.width - 75, frame.y); ctx.lineTo(frame.x + frame.width, frame.y); ctx.lineTo(frame.x + frame.width, frame.y + 75); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#eed8c4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(frame.x, frame.y + headerHeight); ctx.lineTo(frame.x + frame.width, frame.y + headerHeight); ctx.stroke();
 
   const avatarY = frame.y + (headerHeight - avatarSize) / 2;
   ctx.beginPath();
@@ -122,36 +122,27 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   if (jobLines.length) textLines(ctx, jobLines, identityX, identityY + nameLines.length * 84 + 15 + 33, 46, fonts.job, COLORS.muted);
   if (dopamineLines.length) {
     const dopamineY = identityY + identityTextHeight + dopamineGap;
-    const textX = identityX + dopamineBox.inset;
-    rounded(ctx, identityX, dopamineY + 4, dopamineBox.width, dopamineHeight, 26);
-    ctx.fillStyle = '#df8b4c26'; ctx.fill();
-    rounded(ctx, identityX, dopamineY, dopamineBox.width, dopamineHeight, 26);
-    ctx.fillStyle = COLORS.dopamine; ctx.fill(); ctx.strokeStyle = COLORS.dopamineEdge; ctx.lineWidth = 2; ctx.stroke();
-    const starX = identityX + dopamineBox.width - 26;
+    const starX = identityX + 9, starY = dopamineY + 15;
     ctx.beginPath();
-    ctx.moveTo(starX, dopamineY - 14); ctx.lineTo(starX + 4, dopamineY - 4);
-    ctx.lineTo(starX + 14, dopamineY); ctx.lineTo(starX + 4, dopamineY + 4);
-    ctx.lineTo(starX, dopamineY + 14); ctx.lineTo(starX - 4, dopamineY + 4);
-    ctx.lineTo(starX - 14, dopamineY); ctx.lineTo(starX - 4, dopamineY - 4);
+    ctx.moveTo(starX, starY - 9); ctx.lineTo(starX + 3, starY - 3);
+    ctx.lineTo(starX + 9, starY); ctx.lineTo(starX + 3, starY + 3);
+    ctx.lineTo(starX, starY + 9); ctx.lineTo(starX - 3, starY + 3);
+    ctx.lineTo(starX - 9, starY); ctx.lineTo(starX - 3, starY - 3);
     ctx.closePath(); ctx.fillStyle = COLORS.dopamineSpark; ctx.fill();
-    textLines(ctx, [PROFILE_LABELS.dopamine], textX, dopamineY + 35, 32, fonts.dopamineLabel, '#864c2d');
-    textLines(ctx, dopamineLines, textX, dopamineY + 78, dopamineBox.lineHeight, fonts.dopamineText, '#493226');
+    textLines(ctx, [PROFILE_LABELS.dopamine], identityX + 27, dopamineY + 25, 32, fonts.dopamineLabel, '#864c2d');
+    textLines(ctx, dopamineLines, identityX, dopamineY + 68, dopamineLineHeight, fonts.dopamineText, '#493226');
   }
 
   let top = bodyTop;
-  for (let index = 0; index < sections.length; index++) {
-    const section = sections[index];
-    if (index >= 2) { ctx.strokeStyle = COLORS.rule; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(content.x, top + section.gapBefore / 2); ctx.lineTo(content.x + content.width, top + section.gapBefore / 2); ctx.stroke(); }
+  for (const section of sections) {
     top += section.gapBefore;
-    if (section.kind === 'current') { rounded(ctx, content.x, top, content.width, section.height, 20); ctx.fillStyle = COLORS.experience; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#f0d8c4'; ctx.stroke(); }
-    const innerX = content.x + section.inset, innerY = top + section.inset;
+    const innerX = content.x, innerY = top;
     ctx.font = fonts.label; ctx.fillStyle = section.kind === 'concern' ? '#68615c' : COLORS.label; ctx.textBaseline = 'alphabetic'; ctx.fillText(section.label, innerX, innerY + 35);
     if (section.mate) {
-      const tagX = section.tagOnNextLine ? innerX : content.x + content.width - section.inset - section.tagWidth;
+      const tagX = section.tagOnNextLine ? innerX : content.x + content.width - section.tagWidth;
       const tagY = innerY + (section.tagOnNextLine ? 47 : 0);
-      rounded(ctx, tagX, tagY, section.tagWidth, 58, 14); ctx.fillStyle = COLORS.tag; ctx.fill(); ctx.strokeStyle = COLORS.tagEdge; ctx.lineWidth = 2; ctx.stroke();
-      assetPortrait(ctx, section.image, assets[section.mate.id], tagX + 7, tagY + 5, 48);
-      ctx.font = fonts.tag; ctx.fillStyle = '#81573d'; ctx.textBaseline = 'middle'; ctx.fillText(section.tagText, tagX + 62, tagY + 29);
+      assetPortrait(ctx, section.image, assets[section.mate.id], tagX, tagY + 5, 48);
+      ctx.font = fonts.tag; ctx.fillStyle = '#81573d'; ctx.textBaseline = 'middle'; ctx.fillText(section.tagText, tagX + 58, tagY + 29);
     }
     textLines(ctx, section.bodyLines, innerX, innerY + section.labelHeight + 58, section.lineHeight, section.bodyFont, COLORS.text);
     top += section.height;

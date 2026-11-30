@@ -14,7 +14,7 @@
 #hc-root #profile-kind:empty{visibility:hidden}
 #hc-root #close-profile{display:grid;place-items:center;min-width:44px;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%}
 #hc-root #profile-dialog>.profile-viewport{position:relative;flex:1 1 auto;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#deb99f transparent;border-radius:18px;scroll-padding:12px;-webkit-overflow-scrolling:touch}
-#hc-root #profile-card.profile-sheet{--card-font-size:18px;--card-gap:13px;--card-pad:20px;--portrait-size:148px;--card-line-height:1.4;position:relative;display:block;min-height:0;width:100%;margin:0;padding:0;border:0;border-radius:18px;background:#fffdfa;color:#292a2d;box-shadow:0 3px 12px #2020200d;overflow:hidden;isolation:isolate}
+#hc-root #profile-card.profile-sheet{--card-font-size:18px;--card-pad:20px;--portrait-size:148px;--card-line-height:1.4;position:relative;display:block;min-height:0;width:100%;margin:0;padding:0;border:1.5px solid #e4ae88;border-radius:18px;background:#fffdfa;color:#292a2d;box-shadow:0 3px 12px #2020200d;overflow:hidden;isolation:isolate}
 #hc-root #profile-card.profile-sheet:before,#hc-root #profile-card.profile-sheet:after{content:none;display:none}
 #hc-root #profile-card .card-identity {
   position: relative;
@@ -26,7 +26,6 @@
   margin: 0;
   padding: min(var(--card-pad), 17px) var(--card-pad);
   background: #fff0e2;
-  border-bottom: 1px solid #eed8c4;
   isolation: isolate;
   overflow: hidden;
 }
@@ -63,27 +62,20 @@
 #hc-root #profile-card .identity-job{display:block;margin:5px 0 0;color:#755440;font-family:var(--font-body);font-size:14px;font-weight:400;line-height:1.45;letter-spacing:-.015em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 #hc-root #profile-card .identity-job:empty{display:none}
 #hc-root #profile-card .identity-dopamine {
-  position: relative;
   max-width: 232px;
   margin: 11px 0 0;
   padding: 7px 8px;
-  border: 1px solid #eab781;
-  border-radius: 13px;
-  background: #fff3d8;
-  box-shadow: 0 2px 0 #df8b4c26;
   font-family: var(--font-body);
   overflow-wrap: anywhere;
 }
-#hc-root #profile-card .identity-dopamine::after {
+#hc-root #profile-card .identity-dopamine h3::before {
   content: '';
-  position: absolute;
-  top: -7px;
-  right: 7px;
-  width: 14px;
-  height: 14px;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-inline-end: 5px;
   background: #e67832;
   clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
-  pointer-events: none;
 }
 #hc-root #profile-card .identity-dopamine h3 {
   margin: 0 0 3px;
@@ -103,20 +95,17 @@
   line-height: 1.4;
   white-space: pre-wrap;
 }
-#hc-root #profile-card .card-body{display:flex;flex-direction:column;gap:var(--card-gap);margin:0;padding:var(--card-pad)}
+#hc-root #profile-card .card-body{display:flex;margin:0}
 #hc-root #profile-card .story-block{position:relative;display:block;min-width:0;margin:0;padding:0;border:0;background:transparent}
-#hc-root #profile-card .story-block+.story-block{padding-top:var(--card-gap);border-top:1px solid #efe7de}
 #hc-root #profile-card .story-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;min-height:22px;margin:0 0 7px}
 #hc-root #profile-card .story-label{display:block;min-width:0;max-width:100%;margin:0;padding:0;color:#9e5736;font-family:var(--font-display);font-size:15px;font-weight:800;font-variation-settings:'DANC' 50;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 #hc-root #profile-card .story-text{display:block;margin:0;padding:0;color:#292a2d;font-family:var(--font-body);font-size:var(--card-font-size);font-weight:400;line-height:var(--card-line-height);letter-spacing:-.025em;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
 #hc-root #profile-card .story-mates{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;max-width:100%;margin:0}
-#hc-root #profile-card .mate-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:24px;padding:2px 7px 2px 3px;border:1px solid #efd4bf;border-radius:7px;background:#fff5eb;color:#81573d;font-family:var(--font-body);font-size:12px;font-weight:500;line-height:1.25;letter-spacing:-.025em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+#hc-root #profile-card .mate-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:24px;color:#81573d;font-family:var(--font-body);font-size:12px;font-weight:500;line-height:1.25;letter-spacing:-.025em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 #hc-root #profile-card .mate-mini{display:flex;align-items:center;justify-content:center;flex:0 0 23px;width:23px;height:23px}
 #hc-root #profile-card .mate-mini>.mate-portrait,#hc-root #profile-card .mate-mini>.mate-portrait.drawn{display:block;flex:0 0 23px;width:23px;height:23px;max-width:23px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;filter:none;overflow:visible}
 #hc-root #profile-card .mate-mini .mate-portrait>img,#hc-root #profile-card .mate-mini .mate-portrait>svg{display:block;width:100%;height:100%;object-fit:contain;background:transparent;filter:none}
-#hc-root #profile-card .story-block.current{padding:10px 12px;border:1px solid #f0d8c4;border-radius:10px;background:#fff6ec}
 #hc-root #profile-card :is(.story-text,.identity-job,.identity-dopamine p){font-family:HCProfileBody,var(--font-body);font-weight:500}
-#hc-root #profile-card .story-block.current+.story-block{padding-top:0;border-top:0}
 #hc-root #profile-card .story-block.concern .story-label{color:#68615c}
 #hc-root #profile-card .profile-sheet-footer{margin:0;padding:0 var(--card-pad) var(--card-pad);font-size:12px;line-height:1.4;color:#a38a78}
 
@@ -129,7 +118,8 @@
   justify-items: center;
   gap: 6px;
   padding: 10px 14px 11px;
-  background: radial-gradient(ellipse at 50% 63%, #ffe0c4 0%, #fff0e2 72%);
+  background: linear-gradient(180deg, transparent 55%, #fffdfa 100%),
+              radial-gradient(ellipse at 50% 63%, #ffe0c4 0%, #fff0e2 72%);
 }
 #hc-root #profile-dialog #profile-card .identity-copy {
   display: contents;
@@ -161,7 +151,7 @@
   width: min(100%, 312px);
   max-width: none;
   margin: 3px 0 0;
-  padding: 5px 10px;
+  padding: 5px 0;
 }
 #hc-root #profile-dialog #profile-card .identity-dopamine h3 {
   margin: 0;
@@ -193,14 +183,8 @@
   flex: 0 0 100%;
   min-width: 0;
   padding: 9px 11px;
-  border: 1px solid #eedac8;
-  border-radius: 10px;
-  background: #fffaf5;
   scroll-snap-align: start;
   scroll-snap-stop: always;
-}
-#hc-root #profile-dialog #profile-card .card-body > .story-block.current {
-  background: #fff4e8;
 }
 #hc-root #profile-card .story-pagination {
   display: flex;

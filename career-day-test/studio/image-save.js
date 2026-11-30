@@ -1,4 +1,4 @@
-import { createProfileImage } from './profile-image.js?v=swipe-card-restore-1';
+import { createProfileImage } from './profile-image.js?v=plain-card-1';
 
 async function pngBlob(canvas) {
   if (typeof canvas.toBlob === 'function') {

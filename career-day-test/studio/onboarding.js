@@ -33,6 +33,11 @@ export function createOnboarding(tip, storageKey) {
     tip.hidden = true;
     remember();
   }
+  function reset() {
+    dismissed = false;
+    tip.hidden = true;
+    try { localStorage.removeItem(storageKey); } catch { /* The guide can still run for this visit. */ }
+  }
   tip.querySelector('button').addEventListener('click', dismiss);
-  return { show, dismiss };
+  return { show, dismiss, reset };
 }

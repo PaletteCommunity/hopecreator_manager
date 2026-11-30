@@ -4,10 +4,10 @@ import { MATES, DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=profile-copy-2';
 import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js?v=swipe-card-restore-1';
+import { createImageSaver } from './image-save.js?v=plain-card-1';
 import { createCardBoard } from './card-board.js';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
-import { createOnboarding } from './onboarding.js?v=arrival-guide-1';
+import { createOnboarding } from './onboarding.js?v=island-reset-1';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
 const $ = id => document.getElementById(id);
@@ -16,6 +16,7 @@ const cardBoardElement = $('card-board');
 const cardBoard = cardBoardElement && createCardBoard(cardBoardElement);
 const SCOPE = `hc-pages-${new URL('../', import.meta.url).pathname}`;
 const KEY = `${SCOPE}-draft`, OWN = `${SCOPE}-own`;
+const GENERATION = `${SCOPE}-generation`;
 const onboarding = createOnboarding($('onboarding-tip'), `${SCOPE}-onboarding`);
 let welcomeReady = !isShared, browseTipPending = false;
 const PENS = [
@@ -177,12 +178,28 @@ function walk(time) {
   requestAnimationFrame(walk);
 }
 let refreshSequence = 0, lastSharedRefresh = 0, liveRefreshTimer = null;
+function applyIslandGeneration(generation, serverCard) {
+  if (!isShared || !Number.isSafeInteger(generation)) return;
+  const previous = stored(GENERATION);
+  if (previous === generation) return;
+  const staleLegacyCard = previous === null && generation > 1 && !serverCard && !!stored(OWN);
+  if (previous !== null || staleLegacyCard) {
+    keep(KEY, null);
+    keep(OWN, null);
+    state.mine = null;
+    browseTipPending = false;
+    onboarding.reset();
+    for (const id of ['character-dialog', 'mate-dialog', 'editor']) if ($(id).open) $(id).close();
+  }
+  keep(GENERATION, generation);
+}
 async function refresh() {
   const sequence = ++refreshSequence;
   try {
     const response = await apiFetch('/api/cards', { cache: 'no-store' }); if (!response.ok) throw Error(); const data = await response.json(); if (!Array.isArray(data.cards)) throw Error();
     if (sequence !== refreshSequence) return;
     lastSharedRefresh = Date.now();
+    applyIslandGeneration(data.generation, data.mine);
     state.cards = data.cards.filter(c => typeof c.dopamine === 'string'); state.signedIn = !!data.signedIn; state.preview = !!data.preview;
     if (data.mine && typeof data.mine.dopamine === 'string') { state.mine = data.mine; keep(OWN, data.mine); }
     else if (!state.mine?.localOnly) { state.mine = null; keep(OWN, null); }
