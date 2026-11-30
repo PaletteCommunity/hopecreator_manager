@@ -177,13 +177,14 @@ function walk(time) {
   }
   requestAnimationFrame(walk);
 }
+const hadLegacyProfile = isShared && !!(stored(OWN) || stored(KEY));
 let refreshSequence = 0, lastSharedRefresh = 0, liveRefreshTimer = null;
 function applyIslandGeneration(generation, serverCard) {
   if (!isShared || !Number.isSafeInteger(generation)) return;
   const previous = stored(GENERATION);
   if (previous === generation) return;
-  const staleLegacyCard = previous === null && generation > 1 && !serverCard && !!stored(OWN);
-  if (previous !== null || staleLegacyCard) {
+  const staleLegacyProfile = previous === null && generation > 1 && !serverCard && hadLegacyProfile;
+  if (previous !== null || staleLegacyProfile) {
     keep(KEY, null);
     keep(OWN, null);
     state.mine = null;
