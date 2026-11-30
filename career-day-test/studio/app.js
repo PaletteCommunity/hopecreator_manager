@@ -1,7 +1,7 @@
 import * as islandApi from './api-client.js';
 import { subscribeLive, liveConnected } from './live-client.js';
 import { MATES, DEMOS } from './data.js';
-import { UI, FIELDS, REACTIONS } from './ui-config.js';
+import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=profile-copy-1';
 import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js';
@@ -143,7 +143,7 @@ function openEditor() {
   updateForm(); redraw(); showDialog($('editor')); $('editor').scrollTop = 0;
 }
 function openPicker(target) {
-  state.pickerTarget = target; $('mate-picker-title').textContent = target === 'mateId' ? '나를 대표하는 메이트' : '닮고 싶은 메이트'; $('mate-options').replaceChildren();
+  state.pickerTarget = target; $('mate-picker-title').textContent = target === 'mateId' ? '나를 대표하는 메이트' : '되고 싶은 메이트'; $('mate-options').replaceChildren();
   for (const item of MATES) { const b = el('button', `mate-option${state[target] === item.id ? ' selected' : ''}`); b.type = 'button'; b.append(portrait({ mateId: item.id }), el('strong', '', item.name), el('small', '', `#${item.value}`), el('p', 'mate-desc', item.desc)); b.setAttribute('aria-pressed', String(state[target] === item.id)); b.addEventListener('click', () => { state[target] = item.id; updateForm(); $('mate-dialog').close(); }); $('mate-options').append(b); }
   showDialog($('mate-dialog'));
 }
@@ -212,11 +212,15 @@ function openProfile(card) {
   const top = el('header', 'card-identity'), heading = el('div', 'identity-copy'); heading.append(el('h2', '', card.name)); const job = el('p', 'identity-job', card.jobInterest || ''); job.setAttribute('aria-label', `관심 직무 ${card.jobInterest || ''}`); heading.append(job); top.append(portrait(card), heading);
   if (card.dopamine?.trim()) {
     const dopamine = el('div', 'identity-dopamine');
-    dopamine.append(el('h3', '', '요즘 나의 도파민'), el('p', '', card.dopamine));
+    dopamine.append(el('h3', '', PROFILE_LABELS.dopamine), el('p', '', card.dopamine));
     top.append(dopamine);
   }
   node.append(top);
-  const body = el('div', 'card-body'); profileBlock(body, 'current', '나를 보여주는 경험', card.experience, current); profileBlock(body, 'aspiration', '앞으로 닮고 싶은 모습', card.attempts, aspiration); profileBlock(body, 'concern', '진로 고민 · 궁금한 점', card.concern); node.append(body);
+  const body = el('div', 'card-body');
+  profileBlock(body, 'current', PROFILE_LABELS.experience, card.experience, current);
+  profileBlock(body, 'aspiration', PROFILE_LABELS.aspiration, card.attempts, aspiration);
+  profileBlock(body, 'concern', PROFILE_LABELS.concern, card.concern);
+  node.append(body);
   $('profile-kind').textContent = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
   $('edit-profile').hidden = !own(card); $('save-image').hidden = !own(card); setPresentation(false); $('reaction-stage').replaceChildren(); showDialog($('profile-dialog')); $('profile-viewport').scrollTop = 0; scheduleProfileFit(); document.fonts.ready.then(scheduleProfileFit); startReactions(card);
 }

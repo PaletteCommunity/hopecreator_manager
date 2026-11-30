@@ -1,9 +1,11 @@
 // A high-resolution export of the same introduction card shown on screen.
 // Every answer determines its own measured height; none is shortened for export.
+import { PROFILE_LABELS } from './ui-config.js?v=profile-copy-1';
+
 const imageCache = new Map();
 const BODY = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const DISPLAY = `HCDisplay, ${BODY}`;
-const COLORS = { paper: '#fffdfa', surround: '#faf7f2', header: '#fff0e2', edge: '#e4ae88', rule: '#efe7de', text: '#292a2d', label: '#9e5736', muted: '#82634f', accent: '#ed7940', tag: '#fff5eb', tagEdge: '#efd4bf', experience: '#fff6ec', dopamine: '#fff8f1', dopamineEdge: '#e9b291' };
+const COLORS = { paper: '#fffdfa', surround: '#faf7f2', header: '#fff0e2', edge: '#e4ae88', rule: '#efe7de', text: '#292a2d', label: '#9e5736', muted: '#82634f', accent: '#ed7940', tag: '#fff5eb', tagEdge: '#efd4bf', experience: '#fff6ec', dopamine: '#fff3d8', dopamineEdge: '#eab781', dopamineSpark: '#e67832' };
 
 function rounded(ctx, x, y, width, height, radius) {
   const r = Math.max(0, Math.min(radius, width / 2, height / 2));
@@ -49,7 +51,7 @@ function textLines(ctx, lines, x, y, lineHeight, font, color) {
 /** Returns a 1000px-wide PNG-ready canvas, including all profile answers. */
 export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   if (document.fonts) {
-    await document.fonts.load('800 72px HCDisplay', '나를 보여주는 경험').catch(() => {});
+    await document.fonts.load('800 72px HCDisplay', PROFILE_LABELS.experience).catch(() => {});
   }
   const current = mates.find(item => item.id === card.mateId);
   const aspiration = mates.find(item => item.id === card.aspirationMateId);
@@ -73,9 +75,9 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   const identityTextHeight = nameLines.length * 84 + (jobLines.length ? 15 + jobLines.length * 46 : 0);
   const headerHeight = Math.max(300, identityTextHeight + 68, dopamineHeight + 68);
   const sections = [
-    { kind: 'current', label: '나를 보여주는 경험', value: card.experience, mate: current, image: currentImage },
-    { kind: 'aspiration', label: '앞으로 닮고 싶은 모습', value: card.attempts, mate: aspiration, image: aspirationImage },
-    { kind: 'concern', label: '진로 고민 · 궁금한 점', value: card.concern },
+    { kind: 'current', label: PROFILE_LABELS.experience, value: card.experience, mate: current, image: currentImage },
+    { kind: 'aspiration', label: PROFILE_LABELS.aspiration, value: card.attempts, mate: aspiration, image: aspirationImage },
+    { kind: 'concern', label: PROFILE_LABELS.concern, value: card.concern },
   ].map((section, index) => {
     const inset = section.kind === 'current' ? 26 : 0;
     const bodyFont = fonts.body;
@@ -111,9 +113,18 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   if (dopamineLines.length) {
     const dopamineY = frame.y + (headerHeight - dopamineHeight) / 2;
     const textX = dopamineBox.x + dopamineBox.inset;
-    rounded(ctx, dopamineBox.x, dopamineY, dopamineBox.width, dopamineHeight, 20);
+    rounded(ctx, dopamineBox.x, dopamineY + 4, dopamineBox.width, dopamineHeight, 26);
+    ctx.fillStyle = '#df8b4c26'; ctx.fill();
+    rounded(ctx, dopamineBox.x, dopamineY, dopamineBox.width, dopamineHeight, 26);
     ctx.fillStyle = COLORS.dopamine; ctx.fill(); ctx.strokeStyle = COLORS.dopamineEdge; ctx.lineWidth = 2; ctx.stroke();
-    textLines(ctx, ['요즘 나의 도파민'], textX, dopamineY + 35, 32, fonts.dopamineLabel, '#864c2d');
+    const starX = dopamineBox.x + dopamineBox.width - 26;
+    ctx.beginPath();
+    ctx.moveTo(starX, dopamineY - 14); ctx.lineTo(starX + 4, dopamineY - 4);
+    ctx.lineTo(starX + 14, dopamineY); ctx.lineTo(starX + 4, dopamineY + 4);
+    ctx.lineTo(starX, dopamineY + 14); ctx.lineTo(starX - 4, dopamineY + 4);
+    ctx.lineTo(starX - 14, dopamineY); ctx.lineTo(starX - 4, dopamineY - 4);
+    ctx.closePath(); ctx.fillStyle = COLORS.dopamineSpark; ctx.fill();
+    textLines(ctx, [PROFILE_LABELS.dopamine], textX, dopamineY + 35, 32, fonts.dopamineLabel, '#864c2d');
     textLines(ctx, dopamineLines, textX, dopamineY + 78, dopamineBox.lineHeight, fonts.dopamineText, '#493226');
   }
 

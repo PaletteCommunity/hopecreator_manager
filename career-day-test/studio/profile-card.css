@@ -24,14 +24,27 @@
   aspect-ratio: 1;
 }
 #hc-root #profile-card .identity-dopamine {
+  position: relative;
   flex: 0 0 clamp(83px, 31%, 132px);
   min-width: 0;
   padding: 7px 8px;
-  border: 1px solid #e9b291;
-  border-radius: 9px;
-  background: #fff8f1;
+  border: 1px solid #eab781;
+  border-radius: 13px;
+  background: #fff3d8;
+  box-shadow: 0 2px 0 #df8b4c26;
   font-family: var(--font-body);
   overflow-wrap: anywhere;
+}
+#hc-root #profile-card .identity-dopamine::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 7px;
+  width: 14px;
+  height: 14px;
+  background: #e67832;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+  pointer-events: none;
 }
 #hc-root #profile-card .identity-dopamine h3 {
   margin: 0 0 3px;
@@ -69,7 +82,7 @@
 #hc-root #profile-card .profile-sheet-footer{margin:0;padding:0 var(--card-pad) var(--card-pad);font-size:12px;line-height:1.4;color:#a38a78}
 #hc-root #profile-dialog>.reaction-buttons{position:relative;bottom:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:0 0 auto;gap:6px;min-height:44px;margin:9px 0 0;padding:0;background:transparent;z-index:25}
 #hc-root #profile-dialog>.profile-actions{display:flex;flex:0 0 auto;gap:7px;min-height:44px;margin:8px 0 0;padding:0;background:transparent}
-#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button,.profile-actions>.button){
+#hc-root #profile-dialog :where(#close-profile,.reaction-buttons>button,.profile-actions>.button){
   --control-background:#fffdfa;
   --control-border:#e4cbb9;
   --control-text:#332c28;
@@ -92,7 +105,15 @@
   font-variation-settings:'DANC' 50;
   white-space:nowrap;
 }
-#hc-root #profile-dialog .reaction-buttons>button{padding:6px 3px}
+#hc-root #profile-dialog .reaction-buttons>button{
+  --control-background:#fff0e3;
+  --control-border:#e7ad89;
+  --control-text:#71351c;
+  --control-hover:#ffe2cc;
+  padding:6px 3px;
+  box-shadow:0 2px 0 #d5986d50;
+}
+#hc-root #profile-dialog .reaction-buttons>button:active{box-shadow:none;transform:translateY(1px)}
 #hc-root #profile-dialog .profile-actions>.button{flex:1;padding:8px 7px}
 #hc-root #profile-dialog #present-card[aria-pressed="false"]{
   --control-background:#bb4517;
@@ -100,15 +121,15 @@
   --control-text:#fff;
   --control-hover:#a83b13;
 }
-#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button,.profile-actions>.button):is(:hover,:active){
+#hc-root #profile-dialog :where(#close-profile,.reaction-buttons>button,.profile-actions>.button):is(:hover,:active){
   background:var(--control-hover);
   filter:none;
 }
-#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button,.profile-actions>.button):focus-visible{
+#hc-root #profile-dialog :where(#close-profile,.reaction-buttons>button,.profile-actions>.button):focus-visible{
   outline:2px solid #a83b13;
   outline-offset:2px;
 }
-#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button)>svg{
+#hc-root #profile-dialog :where(#close-profile,.reaction-buttons>button)>svg{
   flex:none;
   width:17px;
   height:17px;
@@ -118,7 +139,9 @@
   stroke-linecap:round;
   stroke-linejoin:round;
 }
-#hc-root #profile-dialog .reaction-buttons>button>svg{color:#a83b13}
+#hc-root #profile-dialog .reaction-buttons>button>svg{width:19px;height:19px;color:#ad411a;stroke-width:1.9}
+#hc-root #profile-dialog [data-reaction="empathy"]>svg{fill:#f5b5a7}
+#hc-root #profile-dialog [data-reaction="cool"]>svg{fill:#ffcf77}
 #hc-root #profile-dialog #close-profile>svg{width:21px;height:21px}
 #hc-root #profile-dialog>.reaction-stage{z-index:35;border-radius:inherit;pointer-events:none}
 
