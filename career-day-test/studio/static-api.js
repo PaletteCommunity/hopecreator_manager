@@ -1,6 +1,6 @@
 // GitHub Pages UI preview: device-local records, no participant data leaves this browser.
 const storageKey = `hc-pages-${new URL('../', import.meta.url).pathname}-card`;
-const limits = { name: 12, jobInterest: 30, dopamine: 30, experience: 80, attempts: 40, concern: 60 };
+const limits = { name: 12, jobInterest: 30, dopamine: 20, experience: 80, attempts: 40, concern: 60 };
 const mates = new Set(['flame', 'wiz', 'vini', 'dutti', 'mini', 'inou', 'intoo', 'cloody', 'mmuni', 'inno']);
 function load() { try { return JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { return null; } }
 function json(value, status = 200) { return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } }); }

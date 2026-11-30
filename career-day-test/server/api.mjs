@@ -1,5 +1,5 @@
 const encoder = new TextEncoder();
-const LIMITS = { name: 12, jobInterest: 30, dopamine: 30, experience: 80, attempts: 40, concern: 60 };
+const LIMITS = { name: 12, jobInterest: 30, dopamine: 20, experience: 80, attempts: 40, concern: 60 };
 const MATES = new Set(['flame', 'wiz', 'vini', 'dutti', 'mini', 'inou', 'intoo', 'cloody', 'mmuni', 'inno']);
 const TYPES = new Set(['empathy', 'cool', 'cheer', 'curious']);
 const SESSION_MS = 8 * 60 * 60 * 1000;

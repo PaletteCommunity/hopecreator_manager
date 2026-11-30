@@ -67,7 +67,12 @@
   font-size: clamp(16px, 2.5vw, 21px);
 }
 
-#hc-root #card-grid .mini-card > .mini-job { margin: 0; }
+#hc-root #card-grid .mini-card > .mini-job {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: 'DANC' 50;
+}
 
 #hc-root #card-grid .mini-card:focus-visible {
   outline-offset: -4px;

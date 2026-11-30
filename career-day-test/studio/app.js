@@ -1,7 +1,7 @@
 import * as islandApi from './api-client.js';
 import { subscribeLive, liveConnected } from './live-client.js';
 import { MATES, DEMOS } from './data.js';
-import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=profile-copy-1';
+import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=profile-copy-2';
 import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js';
@@ -151,7 +151,13 @@ function updateForm() {
   preview.classList.toggle('preview-silhouette', state.strokes.length === 0);
   $('preview-art').replaceChildren(preview);
   $('choose-mate').textContent = mate(state.mateId) ? `${mate(state.mateId).name} · ${mate(state.mateId).value}` : '선택'; $('choose-aspiration').textContent = mate(state.aspirationMateId) ? `${mate(state.aspirationMateId).name} · ${mate(state.aspirationMateId).value}` : '선택';
-  for (const field of FIELDS) { const counter = document.querySelector(`[data-count-for="${field.id}"]`); if (counter) counter.textContent = `${Array.from($(field.id).value).length}/${field.max}`; }
+  for (const field of FIELDS) {
+    const input = $(field.id);
+    const count = Array.from(input.value).length;
+    const counter = document.querySelector(`[data-count-for="${field.id}"]`);
+    if (counter) counter.textContent = `${count}/${field.max}`;
+    input.setCustomValidity(count > field.max ? `${field.max}자 이내로 줄여 주세요.` : '');
+  }
   keep(KEY, currentDraft());
 }
 function openEditor() {
@@ -246,7 +252,7 @@ function addStoryPager(container, body) {
   });
   body.addEventListener('scroll', () => markStoryPage(body), { passive: true });
   body.addEventListener('keydown', event => {
-    if (body.tabIndex < 0 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     goTo(storyPage(body) + (event.key === 'ArrowLeft' ? -1 : 1));
   });
@@ -259,32 +265,20 @@ let profileFitFrame = 0;
 function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
 function fitProfile() {
   const dialog = $('profile-dialog'), node = $('profile-card'), viewport = $('profile-viewport'); if (!dialog.open) return;
-  const presenting = dialog.classList.contains('presenting');
-  const variants = presenting ? [[20,15,22,172],[19,13,20,162],[18,11,18,150],[17,9,15,138],[16,8,12,124]]
-    : [[18,10,14,216],[18,9,12,196],[17,8,11,180],[16,8,10,166]];
+  const variants = [[20,18,270],[19,16,240],[18,14,216],[17,12,192],[16,10,166]];
   let fits = false;
-  for (const [font, gap, pad, size] of variants) {
-    node.style.setProperty('--card-font-size', `${font}px`); node.style.setProperty('--card-gap', `${gap}px`); node.style.setProperty('--card-pad', `${pad}px`); node.style.setProperty('--portrait-size', `${size}px`);
-    if (node.offsetHeight <= viewport.clientHeight - (presenting ? 0 : 8) + 1) { fits = true; break; }
+  for (const [font, pad, size] of variants) {
+    node.style.setProperty('--card-font-size', `${font}px`); node.style.setProperty('--card-pad', `${pad}px`); node.style.setProperty('--portrait-size', `${size}px`);
+    if (node.offsetHeight <= viewport.clientHeight - 7) { fits = true; break; }
   }
   node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
-}
-function setPresentation(enabled) {
-  $('profile-dialog').classList.toggle('presenting', enabled);
-  $('present-card').textContent = enabled ? '기본 보기' : '크게 보기';
-  $('present-card').setAttribute('aria-pressed', String(enabled));
-  $('profile-viewport').scrollTop = 0;
-  const body = $('profile-story-pages');
-  if (body) {
-    body.tabIndex = enabled ? -1 : 0;
-    if (!enabled) { body.scrollLeft = 0; markStoryPage(body); }
-  }
-  scheduleProfileFit();
 }
 function openProfile(card) {
   stopReactions(); state.current = card; const current = mate(card.mateId), aspiration = mate(card.aspirationMateId), node = $('profile-card'); node.replaceChildren();
   const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
   const caption = el('div', 'identity-caption');
+  const kind = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
+  if (kind) caption.append(el('span', 'profile-kind', kind));
   const job = el('p', 'identity-job', card.jobInterest || '');
   job.setAttribute('aria-label', `관심 직무 ${card.jobInterest || ''}`);
   caption.append(el('h2', '', card.name), job);
@@ -301,8 +295,10 @@ function openProfile(card) {
   profileBlock(body, 'aspiration', PROFILE_LABELS.aspiration, card.attempts, aspiration);
   profileBlock(body, 'concern', PROFILE_LABELS.concern, card.concern);
   addStoryPager(node, body);
-  $('profile-kind').textContent = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
-  $('edit-profile').hidden = !own(card); $('save-image').hidden = !own(card); setPresentation(false); $('reaction-stage').replaceChildren(); showDialog($('profile-dialog')); $('profile-viewport').scrollTop = 0;
+  $('profile-actions').hidden = !own(card);
+  $('reaction-stage').replaceChildren();
+  showDialog($('profile-dialog'));
+  $('profile-viewport').scrollTop = 0;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     node.animate?.([
       { opacity: .3, transform: 'translateY(18px) rotate(-2deg) scale(.97)' },
@@ -311,7 +307,7 @@ function openProfile(card) {
   }
   scheduleProfileFit(); document.fonts.ready.then(scheduleProfileFit); startReactions(card);
 }
-function closeProfile() { if ($('profile-dialog').open) $('profile-dialog').close(); setPresentation(false); stopReactions(); }
+function closeProfile() { if ($('profile-dialog').open) $('profile-dialog').close(); stopReactions(); }
 const imageSaveDialog = $('image-save-dialog');
 const showImageSaver = imageSaveDialog && createImageSaver(imageSaveDialog, { mates: MATES, assets: MATE_ASSETS, drawStrokes: drawProfileStrokes }, toast);
 function saveImage() {
@@ -348,7 +344,7 @@ $('profile-form').addEventListener('input', updateForm); $('profile-form').addEv
 $('choose-mate').addEventListener('click', () => openPicker('mateId')); $('choose-aspiration').addEventListener('click', () => openPicker('aspirationMateId')); $('mate-close').addEventListener('click', () => $('mate-dialog').close());
 $('character-preview').addEventListener('click', openDrawing); for (const id of ['character-close', 'character-done']) $(id).addEventListener('click', () => { updateForm(); $('character-dialog').close(); });
 document.querySelector('.close-editor').addEventListener('click', () => $('editor').close()); $('close-profile').addEventListener('click', closeProfile); $('profile-dialog').addEventListener('close', stopReactions);
-$('dock-button').addEventListener('click', () => state.mine ? openProfile(state.mine) : openEditor()); $('edit-profile').addEventListener('click', openEditor); $('save-image').addEventListener('click', saveImage); $('present-card').addEventListener('click', () => setPresentation(!$('profile-dialog').classList.contains('presenting')));
+$('dock-button').addEventListener('click', () => state.mine ? openProfile(state.mine) : openEditor()); $('edit-profile').addEventListener('click', openEditor); $('save-image').addEventListener('click', saveImage);
 $('profile-viewport').addEventListener('scroll', positionReactions, { passive: true }); new ResizeObserver(scheduleProfileFit).observe($('profile-viewport')); window.addEventListener('resize', scheduleProfileFit); window.visualViewport?.addEventListener('resize', scheduleProfileFit); document.fonts.addEventListener('loadingdone', scheduleProfileFit);
 for (const view of ['world', 'grid']) $(`${view}-view`).addEventListener('click', () => { state.view = view; renderView(); }); $('motion-toggle').addEventListener('click', () => { state.paused = !state.paused; renderView(); });
 $('qr-open').addEventListener('click', () => showDialog($('qr-dialog'))); $('qr-close').addEventListener('click', () => $('qr-dialog').close());
