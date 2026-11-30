@@ -1,4 +1,4 @@
-import { createProfileImage } from './profile-image.js';
+import { createProfileImage } from './profile-image.js?v=game-card-1';
 
 async function pngBlob(canvas) {
   if (typeof canvas.toBlob === 'function') {

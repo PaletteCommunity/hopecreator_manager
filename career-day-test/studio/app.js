@@ -4,7 +4,7 @@ import { MATES, DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=profile-copy-2';
 import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js';
+import { createImageSaver } from './image-save.js?v=game-card-1';
 import { createCardBoard } from './card-board.js';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
@@ -265,11 +265,11 @@ let profileFitFrame = 0;
 function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
 function fitProfile() {
   const dialog = $('profile-dialog'), node = $('profile-card'), viewport = $('profile-viewport'); if (!dialog.open) return;
-  const variants = [[20,18,270],[19,16,240],[18,14,216],[17,12,192],[16,10,166]];
+  const variants = [[20,18,172],[19,16,158],[18,14,148],[17,12,132],[16,10,120]];
   let fits = false;
   for (const [font, pad, size] of variants) {
     node.style.setProperty('--card-font-size', `${font}px`); node.style.setProperty('--card-pad', `${pad}px`); node.style.setProperty('--portrait-size', `${size}px`);
-    if (node.offsetHeight <= viewport.clientHeight - 7) { fits = true; break; }
+    if (node.offsetHeight <= viewport.clientHeight - 13) { fits = true; break; }
   }
   node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
 }
