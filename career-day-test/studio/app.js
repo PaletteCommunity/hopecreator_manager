@@ -204,7 +204,7 @@ PENS.forEach(([color, label], i) => {
   });
   $('pen-colors').append(b);
 });
-for (const [id, width] of [['thin-pen', .012], ['thick-pen', .03]]) $(id).addEventListener('click', () => { state.width = width; for (const other of ['thin-pen', 'thick-pen']) { $(other).classList.toggle('selected', other === id); $(other).setAttribute('aria-pressed', String(other === id)); } });
+for (const [id, width] of [['thin-pen', .012], ['thick-pen', .07]]) $(id).addEventListener('click', () => { state.width = width; for (const other of ['thin-pen', 'thick-pen']) { $(other).classList.toggle('selected', other === id); $(other).setAttribute('aria-pressed', String(other === id)); } });
 
 function profileBlock(parent, type, label, value, selected) {
   const block = el('section', `story-block ${type}`), top = el('div', 'story-top'); top.append(el('h3', 'story-label', label));
