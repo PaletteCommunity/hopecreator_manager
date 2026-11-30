@@ -2,6 +2,7 @@
 // Every answer determines its own measured height; none is shortened for export.
 const imageCache = new Map();
 const BODY = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const DISPLAY = `HCDisplay, ${BODY}`;
 const COLORS = { paper: '#fffdfa', surround: '#faf7f2', header: '#fff0e2', edge: '#e4ae88', rule: '#efe7de', text: '#292a2d', label: '#9e5736', muted: '#82634f', accent: '#ed7940', tag: '#fff5eb', tagEdge: '#efd4bf', experience: '#fff6ec', dopamine: '#fff8f1', dopamineEdge: '#e9b291' };
 
 function rounded(ctx, x, y, width, height, radius) {
@@ -48,7 +49,7 @@ function textLines(ctx, lines, x, y, lineHeight, font, color) {
 /** Returns a 1000px-wide PNG-ready canvas, including all profile answers. */
 export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   if (document.fonts) {
-    await document.fonts.load('800 72px HCDisplay', String(card.name || '가')).catch(() => {});
+    await document.fonts.load('800 72px HCDisplay', '나를 보여주는 경험').catch(() => {});
   }
   const current = mates.find(item => item.id === card.mateId);
   const aspiration = mates.find(item => item.id === card.aspirationMateId);
@@ -59,7 +60,7 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
 
   const frame = { x: 28, y: 28, width: 944, radius: 38 };
   const content = { x: 74, width: 852 };
-  const fonts = { name: '800 72px HCDisplay, sans-serif', job: `34px ${BODY}`, label: `600 31px ${BODY}`, body: `44px ${BODY}`, tag: `500 28px ${BODY}`, dopamineLabel: `700 27px ${BODY}`, dopamineText: `600 34px ${BODY}` };
+  const fonts = { name: `800 72px ${DISPLAY}`, job: `34px ${BODY}`, label: `800 34px ${DISPLAY}`, body: `44px ${BODY}`, tag: `500 28px ${BODY}`, dopamineLabel: `800 27px ${DISPLAY}`, dopamineText: `600 34px ${BODY}` };
   const identityX = 286;
   const dopamineBox = { width: 256, inset: 17, lineHeight: 43 };
   dopamineBox.x = frame.x + frame.width - 38 - dopamineBox.width;

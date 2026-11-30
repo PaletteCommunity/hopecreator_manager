@@ -2,10 +2,9 @@
 #hc-root #profile-dialog[open]{display:flex;flex-direction:column;width:min(500px,calc(100vw - 24px));max-width:500px;height:auto;max-height:calc(100dvh - 24px);margin:auto;padding:12px;border:1px solid #ead5c8;border-radius:24px;background:#faf7f2;color:#292a2d;box-shadow:0 24px 80px #17243226;overflow:hidden;isolation:isolate}
 #hc-root #profile-dialog::backdrop{background:#13233280;backdrop-filter:blur(5px)}
 #hc-root #profile-dialog>.profile-controls{position:relative;top:auto;display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;min-height:44px;margin:0 0 8px;padding:0;background:transparent;z-index:30}
-#hc-root #profile-kind{max-width:calc(100% - 54px);padding:5px 9px;border:1px solid #edcbb4;border-radius:7px;background:#fff9f2;color:#976041;font:500 12px/1.4 var(--font-body);letter-spacing:.015em;white-space:normal}
+#hc-root #profile-kind{max-width:calc(100% - 54px);padding:5px 9px;border:1px solid #edcbb4;border-radius:7px;background:#fff9f2;color:#865033;font:800 13px/1.4 var(--font-display);font-variation-settings:'DANC' 50;white-space:normal}
 #hc-root #profile-kind:empty{visibility:hidden}
-#hc-root #close-profile{display:grid;place-items:center;min-width:44px;width:44px;min-height:44px;height:44px;padding:0;border:0;border-radius:12px;background:#fffdfa;box-shadow:none;color:#424242;font:400 29px/1 var(--font-body)}
-#hc-root #close-profile:hover{background:#fff0e5}
+#hc-root #close-profile{display:grid;place-items:center;min-width:44px;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%}
 #hc-root #profile-dialog>.profile-viewport{position:relative;flex:1 1 auto;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#deb99f transparent;border-radius:18px;scroll-padding:12px;-webkit-overflow-scrolling:touch}
 #hc-root #profile-card.profile-sheet{--card-font-size:18px;--card-gap:13px;--card-pad:20px;--portrait-size:88px;--card-line-height:1.4;position:relative;display:block;min-height:0;width:100%;margin:0;padding:0;border:1.5px solid #e4ae88;border-radius:18px;background:#fffdfa;color:#292a2d;box-shadow:inset 0 0 0 4px #fffaf4;overflow:hidden;isolation:isolate}
 #hc-root #profile-card.profile-sheet:before,#hc-root #profile-card.profile-sheet:after{content:none;display:none}
@@ -37,8 +36,10 @@
 #hc-root #profile-card .identity-dopamine h3 {
   margin: 0 0 3px;
   color: #864c2d;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  font-variation-settings: 'DANC' 50;
   line-height: 1.35;
   word-break: keep-all;
 }
@@ -54,7 +55,7 @@
 #hc-root #profile-card .story-block{position:relative;display:block;min-width:0;margin:0;padding:0;border:0;background:transparent}
 #hc-root #profile-card .story-block+.story-block{padding-top:var(--card-gap);border-top:1px solid #efe7de}
 #hc-root #profile-card .story-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;min-height:22px;margin:0 0 7px}
-#hc-root #profile-card .story-label{display:block;min-width:0;max-width:100%;margin:0;padding:0;color:#9e5736;font-family:var(--font-body);font-size:14px;font-weight:600;line-height:1.4;letter-spacing:-.025em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
+#hc-root #profile-card .story-label{display:block;min-width:0;max-width:100%;margin:0;padding:0;color:#9e5736;font-family:var(--font-display);font-size:15px;font-weight:800;font-variation-settings:'DANC' 50;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
 #hc-root #profile-card .story-text{display:block;margin:0;padding:0;color:#292a2d;font-family:var(--font-body);font-size:var(--card-font-size);font-weight:400;line-height:var(--card-line-height);letter-spacing:-.025em;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
 #hc-root #profile-card .story-mates{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;max-width:100%;margin:0}
 #hc-root #profile-card .mate-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:24px;padding:2px 7px 2px 3px;border:1px solid #efd4bf;border-radius:7px;background:#fff5eb;color:#81573d;font-family:var(--font-body);font-size:12px;font-weight:500;line-height:1.25;letter-spacing:-.025em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
@@ -62,17 +63,63 @@
 #hc-root #profile-card .mate-mini>.mate-portrait,#hc-root #profile-card .mate-mini>.mate-portrait.drawn{display:block;flex:0 0 23px;width:23px;height:23px;max-width:23px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;filter:none;overflow:visible}
 #hc-root #profile-card .mate-mini .mate-portrait>img,#hc-root #profile-card .mate-mini .mate-portrait>svg{display:block;width:100%;height:100%;object-fit:contain;background:transparent;filter:none}
 #hc-root #profile-card .story-block.current{padding:10px 12px;border:1px solid #f0d8c4;border-radius:10px;background:#fff6ec}
-#hc-root #profile-card .story-block.current .story-label{font-weight:700}
 #hc-root #profile-card .story-block.current .story-text{font-weight:500}
 #hc-root #profile-card .story-block.current+.story-block{padding-top:0;border-top:0}
 #hc-root #profile-card .story-block.concern .story-label{color:#68615c}
 #hc-root #profile-card .profile-sheet-footer{margin:0;padding:0 var(--card-pad) var(--card-pad);font-size:12px;line-height:1.4;color:#a38a78}
 #hc-root #profile-dialog>.reaction-buttons{position:relative;bottom:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:0 0 auto;gap:6px;min-height:44px;margin:9px 0 0;padding:0;background:transparent;z-index:25}
-#hc-root #profile-dialog>.reaction-buttons>button{display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:44px;margin:0;padding:8px 3px;border:1px solid #e8d8cb;border-radius:10px;background:#fffdfa;color:#4c443f;box-shadow:none;font-family:var(--font-body);font-size:14px;font-weight:500;line-height:1.2;white-space:nowrap}
-#hc-root #profile-dialog>.reaction-buttons>button:active{background:#fff0e5;border-color:#e49d70;transform:translateY(1px)}
 #hc-root #profile-dialog>.profile-actions{display:flex;flex:0 0 auto;gap:7px;min-height:44px;margin:8px 0 0;padding:0;background:transparent}
-#hc-root #profile-dialog>.profile-actions>.button{flex:1;min-width:0;min-height:44px;height:44px;margin:0;padding:8px 10px;border:1px solid #e8d8cb;border-radius:10px;background:#fffdfa;color:#5d4c40;box-shadow:none;font-family:var(--font-body);font-size:14px;font-weight:500;line-height:1.2;white-space:nowrap}
-#hc-root #profile-dialog>.profile-actions>#present-card{background:#e96b2e;border-color:#e96b2e;color:#fff}
+#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button,.profile-actions>.button){
+  --control-background:#fffdfa;
+  --control-border:#e4cbb9;
+  --control-text:#332c28;
+  --control-hover:#fff1e6;
+  margin:0;
+  border:1px solid var(--control-border);
+  background:var(--control-background);
+  color:var(--control-text);
+  box-shadow:none;
+}
+#hc-root #profile-dialog :is(.reaction-buttons>button,.profile-actions>.button){
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-width:0;
+  min-height:44px;
+  border-radius:11px;
+  font:800 15px/1.2 var(--font-display);
+  font-variation-settings:'DANC' 50;
+  white-space:nowrap;
+}
+#hc-root #profile-dialog .reaction-buttons>button{padding:6px 3px}
+#hc-root #profile-dialog .profile-actions>.button{flex:1;padding:8px 7px}
+#hc-root #profile-dialog #present-card[aria-pressed="false"]{
+  --control-background:#bb4517;
+  --control-border:#bb4517;
+  --control-text:#fff;
+  --control-hover:#a83b13;
+}
+#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button,.profile-actions>.button):is(:hover,:active){
+  background:var(--control-hover);
+  filter:none;
+}
+#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button,.profile-actions>.button):focus-visible{
+  outline:2px solid #a83b13;
+  outline-offset:2px;
+}
+#hc-root #profile-dialog :is(#close-profile,.reaction-buttons>button)>svg{
+  flex:none;
+  width:17px;
+  height:17px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#hc-root #profile-dialog .reaction-buttons>button>svg{color:#a83b13}
+#hc-root #profile-dialog #close-profile>svg{width:21px;height:21px}
 #hc-root #profile-dialog>.reaction-stage{z-index:35;border-radius:inherit;pointer-events:none}
 
 /* Large view spends the screen on the card and keeps an obvious way back. */
@@ -82,7 +129,7 @@
 #hc-root #profile-dialog.presenting>.profile-viewport>#profile-card{min-height:0;border:1.5px solid #e4ae88;border-radius:18px;padding:0}
 #hc-root #profile-dialog.presenting>.profile-actions{display:flex;min-height:44px;margin-top:6px}
 #hc-root #profile-dialog.presenting>.profile-actions>#edit-profile,#hc-root #profile-dialog.presenting>.profile-actions>#save-image{display:none}
-#hc-root #profile-dialog.presenting>.profile-actions>#present-card{flex:0 1 150px;margin-left:auto;background:#fffdfa;border-color:#e8d8cb;color:#625146}
+#hc-root #profile-dialog.presenting>.profile-actions>#present-card{flex:0 1 150px;margin-left:auto}
 #hc-root #profile-dialog.presenting>.reaction-buttons{margin-top:6px}
 
 @media(max-width:600px){
@@ -94,7 +141,6 @@
   #hc-root #profile-card .identity-dopamine{padding:6px}
   #hc-root #profile-card .identity-job{font-size:14px;margin-top:7px}
   #hc-root #profile-card .story-top{gap:5px 7px}
-  #hc-root #profile-dialog>.profile-actions>.button{padding:8px 6px}
 }
 @media(max-width:340px){
   #hc-root #profile-card .card-identity{gap:6px}
@@ -102,7 +148,8 @@
   #hc-root #profile-card .story-top{align-items:flex-start;gap:5px}
   #hc-root #profile-card .mate-tag{font-size:12px}
   #hc-root #profile-dialog>.reaction-buttons{gap:4px}
-  #hc-root #profile-dialog>.reaction-buttons>button{font-size:13px}
+  #hc-root #profile-dialog .reaction-buttons>button{font-size:13px;gap:3px}
+  #hc-root #profile-dialog .reaction-buttons>button>svg{width:15px;height:15px}
 }
 @media(prefers-reduced-motion:reduce){#hc-root #profile-dialog::backdrop{backdrop-filter:none}}
 #hc-root #image-save-dialog {
