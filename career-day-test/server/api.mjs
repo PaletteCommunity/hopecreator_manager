@@ -56,7 +56,7 @@ function parseCard(payload) {
     if (!value || Array.from(value).length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(value)) fail(400, '입력 글자 수와 내용을 확인해 주세요.');
     card[key] = value;
   }
-  if (!MATES.has(payload.mateId) || !MATES.has(payload.aspirationMateId)) fail(400, '두 메이트를 선택해 주세요.');
+  if (!MATES.has(payload.mateId) || !MATES.has(payload.aspirationMateId)) fail(400, '두 메이츠를 선택해 주세요.');
   card.mateId = payload.mateId; card.aspirationMateId = payload.aspirationMateId;
   if (!Array.isArray(payload.strokes) || payload.strokes.length > 100) fail(400, '그림 데이터를 확인해 주세요.');
   let count = 0;

@@ -11,7 +11,7 @@ function parse(payload) {
     const text = payload[key].normalize('NFC').trim();
     if (!text || Array.from(text).length > max) throw Error('입력 글자 수를 확인해 주세요.'); card[key] = text;
   }
-  if (!mates.has(payload.mateId) || !mates.has(payload.aspirationMateId)) throw Error('두 메이트를 선택해 주세요.');
+  if (!mates.has(payload.mateId) || !mates.has(payload.aspirationMateId)) throw Error('두 메이츠를 선택해 주세요.');
   card.mateId = payload.mateId; card.aspirationMateId = payload.aspirationMateId;
   let points = 0;
   if (!Array.isArray(payload.strokes) || payload.strokes.length > 100) throw Error('그림 데이터를 확인해 주세요.');

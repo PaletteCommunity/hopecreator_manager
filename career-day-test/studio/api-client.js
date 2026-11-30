@@ -1,5 +1,5 @@
 import * as config from './server-config.js';
-import { apiFetch as localFetch } from './static-api.js';
+import { apiFetch as localFetch } from './static-api.js?v=mates-copy-1';
 
 const { API_BASE } = config;
 export const isDeploymentPreview = config.PARTICIPANT_PREVIEW === true;

@@ -1,13 +1,13 @@
-import * as islandApi from './api-client.js';
+import * as islandApi from './api-client.js?v=mates-copy-1';
 import { subscribeLive, liveConnected } from './live-client.js';
 import { MATES, DEMOS } from './data.js';
-import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=profile-copy-2';
+import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=mates-copy-1';
 import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js?v=plain-card-1';
 import { createCardBoard } from './card-board.js';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
-import { createOnboarding } from './onboarding.js?v=island-reset-1';
+import { createOnboarding } from './onboarding.js?v=mates-copy-1';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
 const $ = id => document.getElementById(id);
@@ -241,7 +241,7 @@ function openEditor() {
   updateForm(); redraw(); showDialog($('editor')); $('editor').scrollTop = 0;
 }
 function openPicker(target) {
-  state.pickerTarget = target; $('mate-picker-title').textContent = target === 'mateId' ? '나를 대표하는 메이트' : '되고 싶은 메이트'; $('mate-options').replaceChildren();
+  state.pickerTarget = target; $('mate-picker-title').textContent = target === 'mateId' ? '나를 대표하는 메이츠' : '되고 싶은 메이츠'; $('mate-options').replaceChildren();
   for (const item of MATES) { const b = el('button', `mate-option${state[target] === item.id ? ' selected' : ''}`); b.type = 'button'; b.append(portrait({ mateId: item.id }), el('strong', '', item.name), el('small', '', `#${item.value}`), el('p', 'mate-desc', item.desc)); b.setAttribute('aria-pressed', String(state[target] === item.id)); b.addEventListener('click', () => { state[target] = item.id; updateForm(); $('mate-dialog').close(); }); $('mate-options').append(b); }
   showDialog($('mate-dialog'));
 }
@@ -250,7 +250,7 @@ function openDrawing() {
   $('reference-mate').replaceChildren(portrait({ mateId: state.mateId }, true), el('strong', '', mate(state.mateId).name), el('span', '', mate(state.mateId).value)); redraw(); showDialog($('character-dialog'));
 }
 async function submit(event) {
-  event.preventDefault(); if (!$('profile-form').reportValidity() || !isComplete()) { $('form-error').textContent = '필수 문항과 두 메이트를 확인해 주세요.'; $('form-error').hidden = false; return; }
+  event.preventDefault(); if (!$('profile-form').reportValidity() || !isComplete()) { $('form-error').textContent = '필수 문항과 두 메이츠를 확인해 주세요.'; $('form-error').hidden = false; return; }
   const draft = currentDraft(), firstCard = !state.mine; $('submit-profile').disabled = true; $('submit-profile').textContent = '저장 중'; let saved = false;
   try { const response = await apiFetch('/api/cards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft) }); const result = await response.json(); if (response.ok) { state.mine = result.card; saved = true; } else if (response.status !== 401 && response.status !== 503) { $('form-error').textContent = result.error || '입력 내용을 확인해 주세요.'; $('form-error').hidden = false; return; } }
   catch { /* The full draft remains on this device until a shared save succeeds. */ }
