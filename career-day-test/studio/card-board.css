@@ -10,12 +10,13 @@
 
 #hc-root #card-grid {
   --board-gutter: clamp(12px, 3vw, 54px);
-  --board-card-width: clamp(144px, 16vw, 218px);
+  --board-card-width: clamp(104px, min(24vw, calc((100dvh - 245px) / 2.7)), 184px);
   display: grid;
   grid-template-rows: repeat(2, minmax(0, 1fr));
   align-self: center;
   min-width: 0;
-  height: min(100%, 434px);
+  /* Two portrait cards as tall as 1.35 times their width, plus track padding. */
+  height: min(100%, calc(var(--board-card-width) * 2.7 + 40px));
 }
 
 #hc-root #card-grid .card-board-track {
@@ -55,8 +56,8 @@
 #hc-root #card-grid .mini-card > .mate-portrait,
 #hc-root #card-grid .mini-card > .mate-portrait.drawn {
   flex: 0 1 auto;
-  width: min(89%, 132px);
-  height: min(62%, 132px);
+  width: min(89%, 154px);
+  height: min(64%, 154px);
   min-height: 0;
   margin: 0;
   aspect-ratio: auto;
