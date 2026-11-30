@@ -1,5 +1,6 @@
 const SCROLL_PIXELS_PER_SECOND = 58;
 const SWIPE_PAUSE_MS = 1800;
+const DRAG_THRESHOLD = 6;
 
 function createTrack(track, direction) {
   let cards = [];
@@ -10,7 +11,8 @@ function createTrack(track, direction) {
   let savedOffset = 0;
   let autoOffset = null;
   let holdUntil = 0;
-  let pointer = null;
+  let gesture = null;
+  let ignoreClick = false;
 
   function wrap(offset) {
     return ((offset % cycle) + cycle) % cycle;
@@ -61,14 +63,51 @@ function createTrack(track, direction) {
     return true;
   }
 
-  function release(event) {
-    if (event.pointerId !== pointer) return;
-    pointer = null;
+  function beginDrag(event) {
+    if (!cycle || !event.isPrimary || event.button !== 0) return;
+    ignoreClick = false;
+    gesture = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      offset: track.scrollLeft - start,
+      dragging: false,
+    };
     hold();
   }
-  track.addEventListener('pointerdown', event => { pointer = event.pointerId; hold(); }, { passive: true });
-  window.addEventListener('pointerup', release, { passive: true });
-  window.addEventListener('pointercancel', release, { passive: true });
+
+  function drag(event) {
+    if (!cycle || gesture?.pointerId !== event.pointerId) return;
+    const distance = event.clientX - gesture.x;
+    if (!gesture.dragging) {
+      if (Math.abs(distance) < DRAG_THRESHOLD || Math.abs(distance) <= Math.abs(event.clientY - gesture.y)) return;
+      gesture.dragging = true;
+      ignoreClick = true;
+      track.setPointerCapture(event.pointerId);
+    }
+    track.scrollLeft = start + wrap(gesture.offset - distance);
+  }
+
+  function endDrag(event) {
+    if (gesture?.pointerId !== event.pointerId) return;
+    gesture = null;
+    hold();
+  }
+
+  track.addEventListener('pointerdown', beginDrag, { passive: true });
+  window.addEventListener('pointermove', drag, { passive: true });
+  window.addEventListener('pointerup', endDrag, { passive: true });
+  window.addEventListener('pointercancel', endDrag, { passive: true });
+  track.addEventListener('lostpointercapture', event => {
+    if (event.target === track) endDrag(event);
+  }, { passive: true });
+  track.addEventListener('dragstart', event => event.preventDefault());
+  track.addEventListener('click', event => {
+    if (!ignoreClick || !event.detail) return;
+    ignoreClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, { capture: true });
   track.addEventListener('wheel', hold, { passive: true });
   track.addEventListener('scroll', () => {
     if (performance.now() < holdUntil) hold();
@@ -96,7 +135,7 @@ function createTrack(track, direction) {
     stop() {
       rememberOffset();
       cycle = 0;
-      pointer = null;
+      gesture = null;
       autoOffset = null;
     },
     resume() {
@@ -104,7 +143,7 @@ function createTrack(track, direction) {
       autoOffset = null;
     },
     advance(pixels, now) {
-      if (!cycle || pointer !== null || now < holdUntil || !pixels) return;
+      if (!cycle || gesture || now < holdUntil || !pixels) return;
       const focus = document.activeElement;
       if (track.contains(focus) && focus.matches(':focus-visible')) return;
       autoOffset = wrap((autoOffset ?? (track.scrollLeft - start)) + direction * pixels);

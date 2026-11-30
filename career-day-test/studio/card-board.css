@@ -32,6 +32,9 @@
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 #hc-root #card-grid .card-board-track::-webkit-scrollbar { display: none; }
