@@ -1,6 +1,6 @@
 // A high-resolution export of the same introduction card shown on screen.
 // Every answer determines its own measured height; none is shortened for export.
-import { PROFILE_LABELS } from './ui-config.js?v=profile-copy-2';
+import { PROFILE_LABELS } from './ui-config.js?v=career-copy-1';
 
 const imageCache = new Map();
 const SYSTEM = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';

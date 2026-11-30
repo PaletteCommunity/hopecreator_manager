@@ -1,10 +1,10 @@
 import * as islandApi from './api-client.js?v=mates-copy-1';
 import { subscribeLive, liveConnected } from './live-client.js';
 import { MATES, DEMOS } from './data.js';
-import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=mates-copy-1';
+import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=career-copy-1';
 import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js?v=plain-card-1';
+import { createImageSaver } from './image-save.js?v=career-copy-1';
 import { createCardBoard } from './card-board.js';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
 import { createOnboarding } from './onboarding.js?v=mates-copy-1';

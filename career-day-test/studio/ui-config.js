@@ -10,7 +10,7 @@ export const PROFILE_LABELS = {
   dopamine: '요즘 나의 도파민',
   experience: '나를 소개하는 에피소드',
   aspiration: '앞으로 되고 싶은 나',
-  concern: '요즘 진로에 대한 고민',
+  concern: '진로에 대한 요즘의 고민',
 };
 // 입력 제한은 server/api.mjs 및 기기별 테스트 static-api.js와 함께 수정합니다.
 export const FIELDS = [
