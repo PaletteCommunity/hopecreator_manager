@@ -32,11 +32,13 @@ html:has(#hc-root dialog[open]) { overflow-y: hidden; }
 
 #hc-root .site-footer {
   padding: 18px 16px max(24px, env(safe-area-inset-bottom));
-  background: #1837ae;
-  color: #f4f6ff;
+  background: #354d52;
+  color: #fff8ef;
   text-align: center;
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: 12px;
+  font-weight: 800;
+  font-variation-settings: 'DANC' 50;
   line-height: 1.55;
 }
 
@@ -82,7 +84,6 @@ html:has(#hc-root dialog[open]) { overflow-y: hidden; }
 
 #hc-root .site-footer .footer-copyright {
   font-size: 13px;
-  font-weight: 700;
 }
 
 #hc-root .site-footer .footer-byline {
