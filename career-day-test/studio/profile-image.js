@@ -4,8 +4,8 @@ import { PROFILE_LABELS } from './ui-config.js?v=profile-copy-2';
 
 const imageCache = new Map();
 const DISPLAY = 'HCDisplay, "Malgun Gothic", sans-serif';
-const BODY = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
-const COLORS = { paper: '#fff8ed', surround: '#28222a', header: '#34292c', edge: '#cf8d64', rule: '#ead7c5', text: '#282021', title: '#fff7eb', label: '#743c26', muted: '#edd0bb', accent: '#eba66c', portraitBackdrop: '#f6d3a5', tag: '#f7e6d0', tagEdge: '#e5c9ac', experience: '#fff3e1', dopamine: '#221b22', dopamineEdge: '#8a624f', dopamineLabel: '#ffd19b', dopamineText: '#fff0e3' };
+const BODY = 'HCProfileBody, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+const COLORS = { paper: '#fffdf8', surround: '#fff2e1', header: '#fff0dc', edge: '#df947b', rule: '#edd3bc', text: '#35292f', title: '#38252f', label: '#893c43', muted: '#754e49', accent: '#dc8066', portraitBackdrop: '#ffdfc2', tag: '#f9edf7', tagEdge: '#ead1db', experience: '#fff9ed', dopamine: '#fff6dd', dopamineEdge: '#ebba92', dopamineLabel: '#873f37', dopamineText: '#4b3035' };
 
 function rounded(ctx, x, y, width, height, radius) {
   const r = Math.max(0, Math.min(radius, width / 2, height / 2));
@@ -51,7 +51,10 @@ function textLines(ctx, lines, x, y, lineHeight, font, color) {
 /** Returns a 1000px-wide PNG-ready canvas, including all profile answers. */
 export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   if (document.fonts) {
-    await document.fonts.load('800 72px HCDisplay', PROFILE_LABELS.experience).catch(() => {});
+    await Promise.all([
+      document.fonts.load('800 72px HCDisplay', PROFILE_LABELS.experience).catch(() => {}),
+      document.fonts.load('500 44px HCProfileBody', card.experience || PROFILE_LABELS.experience).catch(() => {}),
+    ]);
   }
   const current = mates.find(item => item.id === card.mateId);
   const aspiration = mates.find(item => item.id === card.aspirationMateId);
@@ -62,7 +65,7 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
 
   const frame = { x: 28, y: 28, width: 944, radius: 23 };
   const content = { x: 74, width: 852 };
-  const fonts = { name: `800 72px ${DISPLAY}`, job: `400 34px ${BODY}`, label: `800 37px ${DISPLAY}`, body: `400 44px ${BODY}`, tag: `800 28px ${DISPLAY}`, dopamineLabel: `800 27px ${DISPLAY}`, dopamineText: `400 34px ${BODY}` };
+  const fonts = { name: `800 72px ${DISPLAY}`, job: `500 34px ${BODY}`, label: `800 37px ${DISPLAY}`, body: `500 44px ${BODY}`, tag: `800 28px ${DISPLAY}`, dopamineLabel: `800 27px ${DISPLAY}`, dopamineText: `500 34px ${BODY}` };
   const avatarSize = 280;
   const avatarX = content.x;
   const identityX = avatarX + avatarSize + 34;
@@ -155,7 +158,7 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
       const tagY = innerY + (section.tagOnNextLine ? 47 : 0);
       rounded(ctx, tagX, tagY, section.tagWidth, 58, 14); ctx.fillStyle = COLORS.tag; ctx.fill(); ctx.strokeStyle = COLORS.tagEdge; ctx.lineWidth = 2; ctx.stroke();
       assetPortrait(ctx, section.image, assets[section.mate.id], tagX + 7, tagY + 5, 48);
-      ctx.font = fonts.tag; ctx.fillStyle = '#81573d'; ctx.textBaseline = 'middle'; ctx.fillText(section.tagText, tagX + 62, tagY + 29);
+      ctx.font = fonts.tag; ctx.fillStyle = '#724d69'; ctx.textBaseline = 'middle'; ctx.fillText(section.tagText, tagX + 62, tagY + 29);
     }
     textLines(ctx, section.bodyLines, innerX, innerY + section.labelHeight + 58, section.lineHeight, section.bodyFont, COLORS.text);
     top += section.height;
