@@ -1,0 +1,121 @@
+#hc-root .avatar-boat {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 19px;
+  width: 110px;
+  height: 24px;
+  transform: translateX(-50%) scaleX(var(--boat-facing, 1));
+  pointer-events: none;
+}
+
+#hc-root .avatar-button.is-sailing .avatar-boat { display: block; }
+
+#hc-root .avatar-boat::before,
+#hc-root .avatar-boat::after {
+  content: '';
+  position: absolute;
+}
+
+#hc-root .avatar-boat::before {
+  inset: auto 1px -5px -14px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e6ffffa6;
+  box-shadow: -9px 1px 0 -3px #e6ffffa6;
+}
+
+#hc-root .avatar-boat::after {
+  inset: 0;
+  background: linear-gradient(#ffe4a3 0 5px, #cf864f 5px 58%, #a85c3b 58%);
+  clip-path: polygon(0 14%, 78% 14%, 100% 0, 92% 53%, 74% 93%, 21% 97%, 8% 71%);
+}
+
+#hc-root .avatar-button.is-waiting-to-arrive { visibility: hidden; }
+
+#hc-root .onboarding-tip {
+  position: relative;
+  z-index: 31;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: min(346px, calc(100% - 24px));
+  padding: 5px 6px 5px 12px;
+  border: 1px solid #c98821;
+  border-radius: 11px;
+  background: #fff1a7;
+  color: #4b3212;
+  box-shadow: 0 4px 14px #6f4b2333;
+  text-align: left;
+}
+
+#hc-root .onboarding-tip[hidden] { display: none; }
+
+#hc-root .onboarding-tip p {
+  margin: 0;
+  font: 600 14px/1.45 var(--font-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#hc-root .onboarding-tip > button {
+  flex: 0 0 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+}
+
+#hc-root .onboarding-tip > button:hover { background: #efc96155; }
+#hc-root .onboarding-tip > button:focus-visible { outline: 2px solid #8c421a; outline-offset: -2px; }
+
+#hc-root > .onboarding-tip {
+  position: fixed;
+  z-index: 45;
+}
+
+#hc-root > .onboarding-tip::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  border-right: 1px solid #c98821;
+  border-bottom: 1px solid #c98821;
+}
+
+#hc-root > .onboarding-tip[data-step="welcome"] {
+  inset-inline: 0;
+  bottom: max(140px, calc(env(safe-area-inset-bottom) + 124px));
+  margin-inline: auto;
+}
+
+#hc-root > .onboarding-tip[data-step="welcome"]::after {
+  bottom: -6px;
+  left: calc(50% - 5px);
+  transform: rotate(45deg);
+}
+
+#hc-root > .onboarding-tip[data-step="browse"] {
+  left: max(14px, env(safe-area-inset-left));
+  top: max(74px, calc(env(safe-area-inset-top) + 67px));
+}
+
+#hc-root > .onboarding-tip[data-step="browse"]::after {
+  top: -6px;
+  left: 23px;
+  transform: rotate(225deg);
+}
+
+#hc-root .editor-dialog > .onboarding-tip {
+  position: sticky;
+  top: 0;
+  max-width: calc(100% - 30px);
+  margin: 1px 15px 8px;
+}

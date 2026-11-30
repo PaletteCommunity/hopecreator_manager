@@ -6,6 +6,8 @@ import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js?v=swipe-card-restore-1';
 import { createCardBoard } from './card-board.js';
+import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
+import { createOnboarding } from './onboarding.js?v=arrival-guide-1';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
 const $ = id => document.getElementById(id);
@@ -14,12 +16,16 @@ const cardBoardElement = $('card-board');
 const cardBoard = cardBoardElement && createCardBoard(cardBoardElement);
 const SCOPE = `hc-pages-${new URL('../', import.meta.url).pathname}`;
 const KEY = `${SCOPE}-draft`, OWN = `${SCOPE}-own`;
+const onboarding = createOnboarding($('onboarding-tip'), `${SCOPE}-onboarding`);
+let welcomeReady = !isShared, browseTipPending = false;
 const PENS = [
   ['#304b5a', '남색'], ['#ce754a', '주황'], ['#81a9be', '하늘색'], ['#8ba38a', '초록'],
   ['#bd8fa4', '분홍'], ['#ffffff', '흰색'], ['#f4bf23', '노란색'],
 ];
-const state = { cards: [], mine: null, current: null, view: 'world', paused: matchMedia('(prefers-reduced-motion: reduce)').matches, mateId: '', aspirationMateId: '', pickerTarget: 'mateId', strokes: [], pen: PENS[0][0], width: .012, signedIn: false, preview: false };
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const state = { cards: [], mine: null, current: null, view: 'world', paused: reducedMotion.matches, mateId: '', aspirationMateId: '', pickerTarget: 'mateId', strokes: [], pen: PENS[0][0], width: .012, signedIn: false, preview: false };
 const walkers = new Map();
+let hasGallerySnapshot = false, nextArrivalSide = Math.random() < .5 ? -1 : 1;
 const EXTRA_DEMO_NAMES = ['귤조각', '작은등대', '모래별', '종이비행', '동그란꿈', '봄빛연구소', '밤하늘공방', '단단한새싹', '반짝호기심', '바다우체국', '아침노을', '호두연필', '오렌지파도', '두둥실', '말랑도전', '초록노트', '자유로운점', '오늘의발견', '보통의용기', '고요한리듬', '해바라기씨', '조각구름', '소다상상', '반달책상', '지구산책자', '내일한모금', '노란단추', '우연한발명', '첫번째용기', '가벼운시작', '구르는사과', '꿈꾸는빈칸'];
 const SAMPLE_CARDS = [...DEMOS, ...EXTRA_DEMO_NAMES.map((name, i) => ({ ...DEMOS[i % DEMOS.length], id: `demo-${String(i + DEMOS.length + 1).padStart(2, '0')}`, name, isDemo: true }))];
 for (const [key, value] of Object.entries(UI.colors)) document.documentElement.style.setProperty(`--ui-${key}`, value);
@@ -29,7 +35,24 @@ function toast(message, duration = 3500) { const target = [...document.querySele
 function notice(message) { $('connection-notice').textContent = message; $('connection-notice').hidden = !message; }
 const mate = id => MATES.find(m => m.id === id);
 const own = card => card && state.mine && card.id === state.mine.id;
-function showDialog(node) { if (!node.open) node.showModal(); }
+function showDialog(node) { if (!node.open) node.showModal(); syncOnboarding(); }
+function syncOnboarding() {
+  if (document.querySelector('#profile-dialog[open], #image-save-dialog[open], #mate-dialog[open], #qr-dialog[open]')) return onboarding.show(null);
+  const drawing = $('character-dialog'), editor = $('editor');
+  if (!state.mine && drawing.open) return onboarding.show('drawing', drawing.querySelector('.dialog-header'));
+  if (!state.mine && editor.open) {
+    const step = !isComplete() ? 'fields' : state.strokes.length ? 'save' : 'character';
+    return onboarding.show(step, editor.querySelector('.dialog-header'));
+  }
+  if (editor.open || drawing.open) return onboarding.show(null);
+  if (browseTipPending) return onboarding.show('browse', $('hc-root'));
+  onboarding.show(welcomeReady && !state.mine ? 'welcome' : null, $('hc-root'));
+}
+function finishBrowseTip() {
+  if (!browseTipPending) return;
+  browseTipPending = false;
+  onboarding.dismiss();
+}
 function drawStrokes(ctx, strokes, size, ox = 0, oy = 0) {
   ctx.save(); ctx.translate(ox, oy); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const stroke of strokes || []) {
@@ -77,15 +100,22 @@ function cards() {
   const real = [...state.cards]; if (state.mine && !real.some(c => c.id === state.mine.id)) real.unshift(state.mine);
   real.sort((a, b) => Number(own(b)) - Number(own(a))); return real.length ? real : isShared ? [] : SAMPLE_CARDS;
 }
-function renderGallery() {
+function renderGallery(animateNew = false) {
   const profiles = cards();
   const tiles = [];
+  let arriving = 0;
   $('avatars').replaceChildren();
   $('empty-state').textContent = isShared && !profiles.length ? '아직 등록된 카드가 없습니다.' : ''; $('empty-state').hidden = !!profiles.length;
   for (const [index, card] of profiles.entries()) {
     const button = el('button', `avatar-button${own(card) ? ' mine' : ''}`); button.type = 'button'; button.setAttribute('aria-label', `${card.isDemo ? '예시 ' : ''}${card.name}의 카드 보기`);
-    const art = el('span', 'avatar-art'); art.append(portrait(card)); const greeting = el('span', 'encounter-mark', '👋'); greeting.setAttribute('aria-hidden', 'true'); button.append(art, greeting, el('span', 'avatar-name', card.name)); button.addEventListener('click', () => openProfile(card)); $('avatars').append(button);
+    const art = el('span', 'avatar-art'); art.append(portrait(card)); const greeting = el('span', 'encounter-mark', '👋'); greeting.setAttribute('aria-hidden', 'true');
+    const boat = el('span', 'avatar-boat'); boat.setAttribute('aria-hidden', 'true');
+    button.append(art, boat, greeting, el('span', 'avatar-name', card.name)); button.addEventListener('click', () => openProfile(card)); $('avatars').append(button);
     const old = walkers.get(card.id); const walker = { ...(old || makeWalker(card.id, index, profiles.length, Math.random, UI.walking)), node: button, hover: false, focused: false };
+    if (!old && animateNew && !card.isDemo && !state.paused && !reducedMotion.matches && (own(card) || (!document.hidden && state.view === 'world'))) {
+      walker.arrival = { side: nextArrivalSide, elapsed: -Math.floor(arriving++ / 2) * .55, follow: !!own(card) };
+      nextArrivalSide *= -1;
+    }
     button.addEventListener('pointerenter', () => walker.hover = true); button.addEventListener('pointerleave', () => walker.hover = false); walkers.set(card.id, walker);
     const tile = el('button', 'mini-card'); tile.type = 'button'; tile.setAttribute('aria-label', `${card.isDemo ? '예시 ' : ''}${card.name}의 카드 보기`); tile.append(portrait(card), el('strong', '', card.name)); if (card.jobInterest) tile.append(el('p', 'mini-job', card.jobInterest)); tile.addEventListener('click', () => openProfile(card)); tiles.push(tile);
   }
@@ -106,19 +136,43 @@ function renderView() {
   for (const view of ['world', 'grid']) { $(`${view}-view`).classList.toggle('selected', state.view === view); $(`${view}-view`).setAttribute('aria-pressed', String(state.view === view)); }
   $('world').classList.toggle('paused', state.paused);
 }
-let frame = 0;
+let frame = 0, wasMoving = false;
 function walk(time) {
-  const delta = Math.min((time - frame) / 1000, .05); frame = time; const w = $('island-stage').clientWidth, h = $('island-stage').clientHeight;
+  const elapsed = frame ? (time - frame) / 1000 : 0; frame = time;
+  const delta = Math.min(elapsed, .05);
+  const stage = $('island-stage'), world = $('world'), w = stage.clientWidth, h = stage.clientHeight;
   const moving = !state.paused && !document.hidden && state.view === 'world' && !document.querySelector('dialog[open]');
-  const crowd = [...walkers.values()]; for (const a of crowd) a.focused = document.activeElement === a.node;
-  stepWorld(crowd, delta, w, h, { active: moving, walking: UI.walking });
+  const arrivalDelta = moving && wasMoving ? Math.min(elapsed, 1) : 0;
+  wasMoving = moving;
+  const crowd = [...walkers.values()];
+  for (const a of crowd) {
+    a.focused = document.activeElement === a.node;
+    if (a.arrival && reducedMotion.matches) a.arrival = null;
+  }
+  stepWorld(crowd.filter(a => !a.arrival), delta, w, h, { active: moving, walking: UI.walking });
   const first = crowd[0]?.node; const anchorX = (first?.offsetWidth || 70) / 2, anchorY = first?.offsetHeight || 94;
   for (const a of crowd) {
     const active = moving && !a.hover && !a.focused;
-    a.node.classList.toggle('is-hopping', active && a.play === 'hopping'); a.node.classList.toggle('is-running', active && a.play === 'running' && a.wait <= 0);
-    a.node.classList.toggle('is-dancing', active && a.play === 'dancing');
-    a.node.classList.toggle('is-greeting', active && a.play === 'greeting'); a.node.style.setProperty('--facing', a.facing || 1);
-    a.node.style.transform = `translate(${(a.x * w - anchorX).toFixed(1)}px,${(a.y * h - anchorY).toFixed(1)}px)`; a.node.style.zIndex = String(Math.round(a.y * 100));
+    const entry = a.arrival && advanceArrival(a.arrival, arrivalDelta, a);
+    if (!entry && a.arrival) a.arrival = null;
+    const position = entry || a;
+    const { x, y } = position;
+    a.node.classList.toggle('is-sailing', entry?.sailing === true);
+    a.node.classList.toggle('is-waiting-to-arrive', entry?.waiting === true);
+    a.node.classList.toggle('is-hopping', active && !entry && a.play === 'hopping');
+    a.node.classList.toggle('is-running', active && (entry?.walking || (!entry && a.play === 'running' && a.wait <= 0)));
+    a.node.classList.toggle('is-dancing', active && !entry && a.play === 'dancing');
+    a.node.classList.toggle('is-greeting', active && !entry && a.play === 'greeting');
+    a.node.style.setProperty('--facing', entry ? -a.arrival.side : a.facing || 1);
+    if (entry?.sailing) a.node.style.setProperty('--boat-facing', -a.arrival.side);
+    a.node.style.transform = `translate(${(x * w - anchorX).toFixed(1)}px,${(y * h - anchorY).toFixed(1)}px)`; a.node.style.zIndex = String(Math.round(y * 100));
+    if (entry && !entry.waiting && a.arrival.follow && moving && world.clientWidth < w) {
+      const left = Math.max(0, Math.min(w - world.clientWidth, x * w - world.clientWidth * .5));
+      const top = Math.max(0, Math.min(h - world.clientHeight, y * h - world.clientHeight * .58));
+      const follow = Math.min(1, arrivalDelta * 10);
+      world.scrollLeft += (left - world.scrollLeft) * follow;
+      world.scrollTop += (top - world.scrollTop) * follow;
+    }
   }
   requestAnimationFrame(walk);
 }
@@ -135,8 +189,10 @@ async function refresh() {
     if (isShared && state.current && !state.current.localOnly && !data.cards.some(c => c.id === state.current.id)) { closeProfile(); state.current = null; toast('삭제된 카드입니다.'); }
     if (isDeploymentPreview) notice('공유 기능 준비 중 · 이 기기에서만 테스트할 수 있습니다.');
     else notice(isShared ? '' : '기기별 테스트 · 다른 기기와 카드·반응은 공유되지 않습니다.');
-    const key = JSON.stringify([state.cards, state.mine]); if (refresh.key !== key) { refresh.key = key; renderGallery(); }
+    const key = JSON.stringify([state.cards, state.mine]); if (refresh.key !== key) { refresh.key = key; renderGallery(hasGallerySnapshot); }
+    hasGallerySnapshot = true;
   } catch { notice('연결을 확인하지 못했습니다.'); }
+  finally { if (sequence === refreshSequence) { welcomeReady = true; syncOnboarding(); } }
 }
 
 function currentDraft() { const d = { mateId: state.mateId, aspirationMateId: state.aspirationMateId, strokes: state.strokes }; for (const field of FIELDS) d[field.key] = $(field.id).value.trim(); return d; }
@@ -159,6 +215,7 @@ function updateForm() {
     input.setCustomValidity(count > field.max ? `${field.max}자 이내로 줄여 주세요.` : '');
   }
   keep(KEY, currentDraft());
+  syncOnboarding();
 }
 function openEditor() {
   closeProfile(); const draft = stored(KEY) || state.mine || {}; for (const field of FIELDS) $(field.id).value = draft[field.key] || '';
@@ -176,12 +233,13 @@ function openDrawing() {
 }
 async function submit(event) {
   event.preventDefault(); if (!$('profile-form').reportValidity() || !isComplete()) { $('form-error').textContent = '필수 문항과 두 메이트를 확인해 주세요.'; $('form-error').hidden = false; return; }
-  const draft = currentDraft(); $('submit-profile').disabled = true; $('submit-profile').textContent = '저장 중'; let saved = false;
+  const draft = currentDraft(), firstCard = !state.mine; $('submit-profile').disabled = true; $('submit-profile').textContent = '저장 중'; let saved = false;
   try { const response = await apiFetch('/api/cards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft) }); const result = await response.json(); if (response.ok) { state.mine = result.card; saved = true; } else if (response.status !== 401 && response.status !== 503) { $('form-error').textContent = result.error || '입력 내용을 확인해 주세요.'; $('form-error').hidden = false; return; } }
   catch { /* The full draft remains on this device until a shared save succeeds. */ }
   finally { $('submit-profile').disabled = false; $('submit-profile').textContent = '저장'; }
   if (!saved) state.mine = { ...draft, id: state.mine?.id || `local-${crypto.randomUUID()}`, localOnly: true };
-  refreshSequence++; keep(OWN, state.mine); keep(KEY, draft); $('editor').close(); renderGallery(); openProfile(state.mine); toast(saved ? '저장했습니다.' : '이 기기에 임시 저장했습니다.');
+  browseTipPending ||= firstCard;
+  refreshSequence++; keep(OWN, state.mine); keep(KEY, draft); $('editor').close(); renderGallery(true); openProfile(state.mine); toast(saved ? '저장했습니다.' : '이 기기에 임시 저장했습니다.');
   if (saved) await refresh(); else notice('공유 저장은 완료되지 않았습니다. 연결 후 다시 저장해 주세요.');
 }
 
@@ -274,6 +332,7 @@ function fitProfile() {
   node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
 }
 function openProfile(card) {
+  if (!own(card)) finishBrowseTip();
   stopReactions(); state.current = card; const current = mate(card.mateId), aspiration = mate(card.aspirationMateId), node = $('profile-card'); node.replaceChildren();
   const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
   const caption = el('div', 'identity-caption');
@@ -346,11 +405,17 @@ $('character-preview').addEventListener('click', openDrawing); for (const id of 
 document.querySelector('.close-editor').addEventListener('click', () => $('editor').close()); $('close-profile').addEventListener('click', closeProfile); $('profile-dialog').addEventListener('close', stopReactions);
 $('dock-button').addEventListener('click', () => state.mine ? openProfile(state.mine) : openEditor()); $('edit-profile').addEventListener('click', openEditor); $('save-image').addEventListener('click', saveImage);
 $('profile-viewport').addEventListener('scroll', positionReactions, { passive: true }); new ResizeObserver(scheduleProfileFit).observe($('profile-viewport')); window.addEventListener('resize', scheduleProfileFit); window.visualViewport?.addEventListener('resize', scheduleProfileFit); document.fonts.addEventListener('loadingdone', scheduleProfileFit);
-for (const view of ['world', 'grid']) $(`${view}-view`).addEventListener('click', () => { state.view = view; renderView(); }); $('motion-toggle').addEventListener('click', () => { state.paused = !state.paused; renderView(); });
+for (const view of ['world', 'grid']) $(`${view}-view`).addEventListener('click', () => { finishBrowseTip(); state.view = view; renderView(); }); $('motion-toggle').addEventListener('click', () => { state.paused = !state.paused; renderView(); });
 $('qr-open').addEventListener('click', () => showDialog($('qr-dialog'))); $('qr-close').addEventListener('click', () => $('qr-dialog').close());
 for (const button of document.querySelectorAll('[data-reaction]')) button.addEventListener('click', () => sendReaction(button.dataset.reaction));
-for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', event => { if (event.target !== dialog) return; const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); });
-state.mine = isShared ? null : stored(OWN); renderGallery(); refresh(); requestAnimationFrame(walk); requestAnimationFrame(() => { const world = $('world'), stage = $('island-stage'); world.scrollLeft = (stage.clientWidth - world.clientWidth) / 2; world.scrollTop = Math.max(0, stage.clientHeight * .64 - world.clientHeight * .58); });
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.addEventListener('click', event => { if (event.target !== dialog) return; const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); });
+  dialog.addEventListener('close', syncOnboarding);
+}
+for (const event of ['pointerdown', 'wheel', 'keydown']) $('world').addEventListener(event, () => {
+  for (const walker of walkers.values()) if (walker.arrival) walker.arrival.follow = false;
+});
+state.mine = isShared ? null : stored(OWN); renderGallery(); syncOnboarding(); refresh(); requestAnimationFrame(walk); requestAnimationFrame(() => { const world = $('world'), stage = $('island-stage'); world.scrollLeft = (stage.clientWidth - world.clientWidth) / 2; world.scrollTop = Math.max(0, stage.clientHeight * .64 - world.clientHeight * .58); });
 subscribeLive(event => {
   if (event.kind === 'reaction') {
     if (state.current?.id === event.cardId && $('profile-dialog').open && !document.hidden) { if (reactionCursor !== 'latest') reactionCursor = Math.max(Number(reactionCursor), Number(event.event.id) || 0); floatReaction(event.event); }
