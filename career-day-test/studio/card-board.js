@@ -1,5 +1,4 @@
 const SCROLL_PIXELS_PER_SECOND = 58;
-const SWIPE_PAUSE_MS = 1800;
 const DRAG_THRESHOLD = 6;
 
 function createTrack(track, direction) {
@@ -9,8 +8,8 @@ function createTrack(track, direction) {
   let cycle = 0;
   let step = 0;
   let savedOffset = 0;
-  let autoOffset = null;
-  let holdUntil = 0;
+  let offset = 0;
+  let lastScrollLeft = null;
   let gesture = null;
   let ignoreClick = false;
 
@@ -18,9 +17,13 @@ function createTrack(track, direction) {
     return ((offset % cycle) + cycle) % cycle;
   }
 
-  function hold() {
-    autoOffset = null;
-    holdUntil = performance.now() + SWIPE_PAUSE_MS;
+  function shiftBy(pixels) {
+    const current = track.scrollLeft;
+    // Preserve fractional motion while picking up scrolling done by the browser.
+    if (current !== lastScrollLeft) offset = current - start;
+    offset = wrap(offset + pixels);
+    track.scrollLeft = start + offset;
+    lastScrollLeft = track.scrollLeft;
   }
 
   // Repeated cards open the same profile but stay out of the keyboard order.
@@ -41,7 +44,7 @@ function createTrack(track, direction) {
     rememberOffset();
     for (const copy of copies) copy.remove();
     copies = [];
-    autoOffset = null;
+    lastScrollLeft = null;
     const [first, second] = cards;
     if (!second || track.scrollWidth - track.clientWidth <= 2) {
       start = cycle = step = savedOffset = 0;
@@ -68,30 +71,29 @@ function createTrack(track, direction) {
     ignoreClick = false;
     gesture = {
       pointerId: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      offset: track.scrollLeft - start,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
       dragging: false,
     };
-    hold();
   }
 
   function drag(event) {
     if (!cycle || gesture?.pointerId !== event.pointerId) return;
-    const distance = event.clientX - gesture.x;
     if (!gesture.dragging) {
-      if (Math.abs(distance) < DRAG_THRESHOLD || Math.abs(distance) <= Math.abs(event.clientY - gesture.y)) return;
+      const distance = Math.abs(event.clientX - gesture.startX);
+      if (distance < DRAG_THRESHOLD || distance <= Math.abs(event.clientY - gesture.startY)) return;
       gesture.dragging = true;
       ignoreClick = true;
       track.setPointerCapture(event.pointerId);
     }
-    track.scrollLeft = start + wrap(gesture.offset - distance);
+    shiftBy(gesture.lastX - event.clientX);
+    gesture.lastX = event.clientX;
   }
 
   function endDrag(event) {
     if (gesture?.pointerId !== event.pointerId) return;
     gesture = null;
-    hold();
   }
 
   track.addEventListener('pointerdown', beginDrag, { passive: true });
@@ -108,19 +110,10 @@ function createTrack(track, direction) {
     event.preventDefault();
     event.stopImmediatePropagation();
   }, { capture: true });
-  track.addEventListener('wheel', hold, { passive: true });
-  track.addEventListener('scroll', () => {
-    if (performance.now() < holdUntil) hold();
-  }, { passive: true });
-  track.addEventListener('focusin', () => { autoOffset = null; });
   track.addEventListener('keydown', event => {
     if (!cycle || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
-    hold();
-    const position = start + wrap(track.scrollLeft - start);
-    if (Math.abs(position - track.scrollLeft) >= 1) track.scrollLeft = position;
-    const delta = event.key === 'ArrowLeft' ? -step : step;
-    track.scrollTo({ left: position + delta, behavior: 'instant' });
+    shiftBy(event.key === 'ArrowLeft' ? -step : step);
   });
 
   return {
@@ -136,18 +129,12 @@ function createTrack(track, direction) {
       rememberOffset();
       cycle = 0;
       gesture = null;
-      autoOffset = null;
     },
-    resume() {
-      holdUntil = 0;
-      autoOffset = null;
-    },
-    advance(pixels, now) {
-      if (!cycle || gesture || now < holdUntil || !pixels) return;
+    advance(pixels) {
+      if (!cycle || !pixels) return;
       const focus = document.activeElement;
       if (track.contains(focus) && focus.matches(':focus-visible')) return;
-      autoOffset = wrap((autoOffset ?? (track.scrollLeft - start)) + direction * pixels);
-      track.scrollLeft = start + autoOffset;
+      shiftBy(direction * pixels);
     },
   };
 }
@@ -178,12 +165,11 @@ export function createCardBoard(board) {
     const elapsed = lastTime ? Math.min(now - lastTime, 40) : 0;
     lastTime = now;
     if (paused || controls.hidden || document.hidden || document.querySelector('dialog[open]')) return;
-    for (const track of tracks) track.advance(elapsed * SCROLL_PIXELS_PER_SECOND / 1000, now);
+    for (const track of tracks) track.advance(elapsed * SCROLL_PIXELS_PER_SECOND / 1000);
   }
 
   play.addEventListener('click', () => {
     paused = !paused;
-    if (!paused) for (const track of tracks) track.resume();
     updatePlay();
   });
   reducedMotion.addEventListener('change', event => {

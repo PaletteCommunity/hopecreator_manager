@@ -64,7 +64,7 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   const content = { x: 74, width: 852 };
   const fonts = { name: `800 72px ${DISPLAY}`, job: `34px ${BODY}`, label: `800 34px ${DISPLAY}`, body: `44px ${BODY}`, tag: `500 28px ${BODY}`, dopamineLabel: `800 27px ${DISPLAY}`, dopamineText: `600 34px ${BODY}` };
   const identityX = 286;
-  const dopamineBox = { width: 256, inset: 17, lineHeight: 43 };
+  const dopamineBox = { width: 336, inset: 17, lineHeight: 43 };
   dopamineBox.x = frame.x + frame.width - 38 - dopamineBox.width;
   const dopamine = card.dopamine?.trim();
   const dopamineLines = dopamine ? linesFor(ctx, card.dopamine, dopamineBox.width - dopamineBox.inset * 2, fonts.dopamineText) : [];

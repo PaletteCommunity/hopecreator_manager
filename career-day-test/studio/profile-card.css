@@ -25,7 +25,7 @@
 }
 #hc-root #profile-card .identity-dopamine {
   position: relative;
-  flex: 0 0 clamp(83px, 31%, 132px);
+  flex: 0 0 clamp(112px, 42%, 176px);
   min-width: 0;
   padding: 7px 8px;
   border: 1px solid #eab781;
@@ -159,7 +159,7 @@
   #hc-root #profile-dialog[open]{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:9px;border-radius:20px}
   #hc-root #profile-dialog>.profile-controls{margin-bottom:6px}
   #hc-root #profile-dialog.presenting[open]{width:100vw;max-width:none;height:100dvh;max-height:100dvh;margin:0;padding:max(6px,env(safe-area-inset-top)) 8px max(6px,env(safe-area-inset-bottom));border:0;border-radius:0;box-shadow:none}
-  #hc-root #profile-card .card-identity{gap:8px}
+  #hc-root #profile-card .card-identity{gap:8px;padding-inline:min(var(--card-pad),14px)}
   #hc-root #profile-card .identity-copy h2{font-size:clamp(22px,6vw,27px)}
   #hc-root #profile-card .identity-dopamine{padding:6px}
   #hc-root #profile-card .identity-job{font-size:14px;margin-top:7px}
