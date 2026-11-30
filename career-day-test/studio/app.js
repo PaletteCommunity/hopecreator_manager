@@ -4,7 +4,7 @@ import { MATES, DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS, PROFILE_LABELS } from './ui-config.js?v=profile-copy-2';
 import { MATE_ASSETS } from './mate-assets.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js?v=bright-card-1';
+import { createImageSaver } from './image-save.js?v=swipe-card-restore-1';
 import { createCardBoard } from './card-board.js';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
@@ -265,11 +265,11 @@ let profileFitFrame = 0;
 function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
 function fitProfile() {
   const dialog = $('profile-dialog'), node = $('profile-card'), viewport = $('profile-viewport'); if (!dialog.open) return;
-  const variants = [[20,18,186],[19,16,168],[18,14,150],[17,12,136],[16,10,124]];
+  const variants = [[18,14,216],[18,12,196],[17,11,180],[16,10,166]];
   let fits = false;
   for (const [font, pad, size] of variants) {
     node.style.setProperty('--card-font-size', `${font}px`); node.style.setProperty('--card-pad', `${pad}px`); node.style.setProperty('--portrait-size', `${size}px`);
-    if (node.offsetHeight <= viewport.clientHeight - 13) { fits = true; break; }
+    if (node.offsetHeight <= viewport.clientHeight - 7) { fits = true; break; }
   }
   node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
 }
@@ -278,7 +278,7 @@ function openProfile(card) {
   const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
   const caption = el('div', 'identity-caption');
   const kind = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
-  if (kind) caption.append(el('span', 'profile-kind', kind));
+  $('profile-kind').textContent = kind;
   const job = el('p', 'identity-job', card.jobInterest || '');
   job.setAttribute('aria-label', `관심 직무 ${card.jobInterest || ''}`);
   caption.append(el('h2', '', card.name), job);
