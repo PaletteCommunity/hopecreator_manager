@@ -5,7 +5,7 @@ import { PROFILE_LABELS } from './ui-config.js?v=profile-copy-1';
 const imageCache = new Map();
 const BODY = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const DISPLAY = `HCDisplay, ${BODY}`;
-const COLORS = { paper: '#fffdfa', surround: '#faf7f2', header: '#fff0e2', edge: '#e4ae88', rule: '#efe7de', text: '#292a2d', label: '#9e5736', muted: '#82634f', accent: '#ed7940', tag: '#fff5eb', tagEdge: '#efd4bf', experience: '#fff6ec', dopamine: '#fff3d8', dopamineEdge: '#eab781', dopamineSpark: '#e67832' };
+const COLORS = { paper: '#fffdfa', surround: '#faf7f2', header: '#fff0e2', edge: '#e4ae88', rule: '#efe7de', text: '#292a2d', label: '#9e5736', muted: '#755440', accent: '#ed7940', portraitBackdrop: '#ffdfc1', tag: '#fff5eb', tagEdge: '#efd4bf', experience: '#fff6ec', dopamine: '#fff3d8', dopamineEdge: '#eab781', dopamineSpark: '#e67832' };
 
 function rounded(ctx, x, y, width, height, radius) {
   const r = Math.max(0, Math.min(radius, width / 2, height / 2));
@@ -63,17 +63,20 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   const frame = { x: 28, y: 28, width: 944, radius: 38 };
   const content = { x: 74, width: 852 };
   const fonts = { name: `800 72px ${DISPLAY}`, job: `34px ${BODY}`, label: `800 34px ${DISPLAY}`, body: `44px ${BODY}`, tag: `500 28px ${BODY}`, dopamineLabel: `800 27px ${DISPLAY}`, dopamineText: `600 34px ${BODY}` };
-  const identityX = 286;
-  const dopamineBox = { width: 336, inset: 17, lineHeight: 43 };
-  dopamineBox.x = frame.x + frame.width - 38 - dopamineBox.width;
+  const avatarSize = 332;
+  const avatarX = content.x;
+  const identityX = avatarX + avatarSize + 34;
+  const identityWidth = content.x + content.width - identityX;
+  const dopamineBox = { width: identityWidth, inset: 22, lineHeight: 43 };
   const dopamine = card.dopamine?.trim();
   const dopamineLines = dopamine ? linesFor(ctx, card.dopamine, dopamineBox.width - dopamineBox.inset * 2, fonts.dopamineText) : [];
   const dopamineHeight = dopamineLines.length ? 60 + dopamineLines.length * dopamineBox.lineHeight : 0;
-  const identityWidth = dopamine ? dopamineBox.x - 22 - identityX : frame.x + frame.width - 38 - identityX;
   const nameLines = linesFor(ctx, card.name, identityWidth, fonts.name);
   const jobLines = card.jobInterest ? linesFor(ctx, card.jobInterest, identityWidth, fonts.job) : [];
   const identityTextHeight = nameLines.length * 84 + (jobLines.length ? 15 + jobLines.length * 46 : 0);
-  const headerHeight = Math.max(300, identityTextHeight + 68, dopamineHeight + 68);
+  const dopamineGap = dopamineLines.length ? 25 : 0;
+  const identityHeight = identityTextHeight + dopamineGap + dopamineHeight;
+  const headerHeight = Math.max(avatarSize, identityHeight) + 76;
   const sections = [
     { kind: 'current', label: PROFILE_LABELS.experience, value: card.experience, mate: current, image: currentImage },
     { kind: 'aspiration', label: PROFILE_LABELS.aspiration, value: card.attempts, mate: aspiration, image: aspirationImage },
@@ -104,20 +107,23 @@ export async function createProfileImage(card, { mates, assets, drawStrokes }) {
   ctx.fillStyle = COLORS.accent; ctx.beginPath(); ctx.moveTo(frame.x + frame.width - 75, frame.y); ctx.lineTo(frame.x + frame.width, frame.y); ctx.lineTo(frame.x + frame.width, frame.y + 75); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#eed8c4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(frame.x, frame.y + headerHeight); ctx.lineTo(frame.x + frame.width, frame.y + headerHeight); ctx.stroke();
 
-  const avatarSize = 192, avatarX = 66, avatarY = frame.y + (headerHeight - avatarSize) / 2;
+  const avatarY = frame.y + (headerHeight - avatarSize) / 2;
+  ctx.beginPath();
+  ctx.arc(avatarX + avatarSize / 2, avatarY + avatarSize / 2, avatarSize * .42, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS.portraitBackdrop; ctx.fill();
   if (card.strokes?.length) drawStrokes(ctx, card.strokes, avatarSize, avatarX, avatarY);
   else assetPortrait(ctx, currentImage, assets[current?.id], avatarX, avatarY, avatarSize);
-  const identityY = frame.y + (headerHeight - identityTextHeight) / 2;
+  const identityY = frame.y + (headerHeight - identityHeight) / 2;
   textLines(ctx, nameLines, identityX, identityY + 68, 84, fonts.name, COLORS.text);
   if (jobLines.length) textLines(ctx, jobLines, identityX, identityY + nameLines.length * 84 + 15 + 33, 46, fonts.job, COLORS.muted);
   if (dopamineLines.length) {
-    const dopamineY = frame.y + (headerHeight - dopamineHeight) / 2;
-    const textX = dopamineBox.x + dopamineBox.inset;
-    rounded(ctx, dopamineBox.x, dopamineY + 4, dopamineBox.width, dopamineHeight, 26);
+    const dopamineY = identityY + identityTextHeight + dopamineGap;
+    const textX = identityX + dopamineBox.inset;
+    rounded(ctx, identityX, dopamineY + 4, dopamineBox.width, dopamineHeight, 26);
     ctx.fillStyle = '#df8b4c26'; ctx.fill();
-    rounded(ctx, dopamineBox.x, dopamineY, dopamineBox.width, dopamineHeight, 26);
+    rounded(ctx, identityX, dopamineY, dopamineBox.width, dopamineHeight, 26);
     ctx.fillStyle = COLORS.dopamine; ctx.fill(); ctx.strokeStyle = COLORS.dopamineEdge; ctx.lineWidth = 2; ctx.stroke();
-    const starX = dopamineBox.x + dopamineBox.width - 26;
+    const starX = identityX + dopamineBox.width - 26;
     ctx.beginPath();
     ctx.moveTo(starX, dopamineY - 14); ctx.lineTo(starX + 4, dopamineY - 4);
     ctx.lineTo(starX + 14, dopamineY); ctx.lineTo(starX + 4, dopamineY + 4);

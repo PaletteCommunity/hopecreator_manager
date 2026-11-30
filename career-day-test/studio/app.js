@@ -41,10 +41,27 @@ function drawStrokes(ctx, strokes, size, ox = 0, oy = 0) {
   }
   ctx.restore();
 }
-function portrait(card, forceMate = false) {
+function drawProfileStrokes(ctx, strokes, size, x = 0, y = 0) {
+  let left = 1, top = 1, right = 0, bottom = 0;
+  for (const stroke of strokes) {
+    const radius = stroke.width / 2;
+    for (const [px, py] of stroke.points || []) {
+      left = Math.min(left, px - radius);
+      right = Math.max(right, px + radius);
+      top = Math.min(top, py - radius);
+      bottom = Math.max(bottom, py + radius);
+    }
+  }
+  if (right <= left || bottom <= top) return;
+  const drawingSize = size * .94 / Math.max(.5, right - left, bottom - top);
+  const drawingX = x + (size - (left + right) * drawingSize) / 2;
+  const drawingY = y + (size - (top + bottom) * drawingSize) / 2;
+  drawStrokes(ctx, strokes, drawingSize, drawingX, drawingY);
+}
+function portrait(card, forceMate = false, draw = drawStrokes) {
   const selected = mate(card.mateId); const out = el('span', 'mate-portrait');
   if (card.strokes?.length && !forceMate) {
-    out.classList.add('drawn'); const canvas = document.createElement('canvas'); canvas.width = canvas.height = 300; drawStrokes(canvas.getContext('2d'), card.strokes, 300);
+    out.classList.add('drawn'); const canvas = document.createElement('canvas'); canvas.width = canvas.height = 300; draw(canvas.getContext('2d'), card.strokes, 300);
     const img = el('img'); img.alt = `${card.name || ''}의 캐릭터`; img.src = canvas.toDataURL(); out.append(img);
   } else if (selected) {
     const asset = MATE_ASSETS[selected.id];
@@ -198,7 +215,7 @@ let profileFitFrame = 0;
 function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
 function fitProfile() {
   const dialog = $('profile-dialog'), node = $('profile-card'), viewport = $('profile-viewport'); if (!dialog.open) return;
-  const variants = dialog.classList.contains('presenting') ? [[20,16,24,96],[19,14,20,92],[18,12,18,88],[17,10,16,80],[16,8,12,72]] : [[18,13,20,88]];
+  const variants = dialog.classList.contains('presenting') ? [[20,15,22,172],[19,13,20,162],[18,11,18,150],[17,9,15,138],[16,8,12,124]] : [[18,13,20,148]];
   let fits = false;
   for (const [font, gap, pad, size] of variants) {
     node.style.setProperty('--card-font-size', `${font}px`); node.style.setProperty('--card-gap', `${gap}px`); node.style.setProperty('--card-pad', `${pad}px`); node.style.setProperty('--portrait-size', `${size}px`);
@@ -209,12 +226,16 @@ function fitProfile() {
 function setPresentation(enabled) { $('profile-dialog').classList.toggle('presenting', enabled); $('present-card').textContent = enabled ? '기본 보기' : '크게 보기'; $('present-card').setAttribute('aria-pressed', String(enabled)); $('profile-viewport').scrollTop = 0; scheduleProfileFit(); }
 function openProfile(card) {
   stopReactions(); state.current = card; const current = mate(card.mateId), aspiration = mate(card.aspirationMateId), node = $('profile-card'); node.replaceChildren();
-  const top = el('header', 'card-identity'), heading = el('div', 'identity-copy'); heading.append(el('h2', '', card.name)); const job = el('p', 'identity-job', card.jobInterest || ''); job.setAttribute('aria-label', `관심 직무 ${card.jobInterest || ''}`); heading.append(job); top.append(portrait(card), heading);
+  const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
+  const job = el('p', 'identity-job', card.jobInterest || '');
+  job.setAttribute('aria-label', `관심 직무 ${card.jobInterest || ''}`);
+  heading.append(el('h2', '', card.name), job);
   if (card.dopamine?.trim()) {
     const dopamine = el('div', 'identity-dopamine');
     dopamine.append(el('h3', '', PROFILE_LABELS.dopamine), el('p', '', card.dopamine));
-    top.append(dopamine);
+    heading.append(dopamine);
   }
+  top.append(portrait(card, false, drawProfileStrokes), heading);
   node.append(top);
   const body = el('div', 'card-body');
   profileBlock(body, 'current', PROFILE_LABELS.experience, card.experience, current);
@@ -226,7 +247,7 @@ function openProfile(card) {
 }
 function closeProfile() { if ($('profile-dialog').open) $('profile-dialog').close(); setPresentation(false); stopReactions(); }
 const imageSaveDialog = $('image-save-dialog');
-const showImageSaver = imageSaveDialog && createImageSaver(imageSaveDialog, { mates: MATES, assets: MATE_ASSETS, drawStrokes }, toast);
+const showImageSaver = imageSaveDialog && createImageSaver(imageSaveDialog, { mates: MATES, assets: MATE_ASSETS, drawStrokes: drawProfileStrokes }, toast);
 function saveImage() {
   const card = state.current;
   if (!own(card)) return;

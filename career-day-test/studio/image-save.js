@@ -43,7 +43,7 @@ export function createImageSaver(dialog, renderOptions, toast) {
     const attempt = generation;
     const fallback = () => {
       if (!dialog.open || attempt !== generation) return;
-      status.textContent = 'PNG 다운로드를 누르거나 이미지를 길게 눌러 저장해 주세요.';
+      status.textContent = '공유 메뉴를 열지 못했습니다. PNG 다운로드를 이용해 주세요.';
     };
     try {
       // The PNG already exists, so this call runs in the user's tap event.
