@@ -208,28 +208,87 @@ for (const [id, width] of [['thin-pen', .012], ['thick-pen', .07]]) $(id).addEve
 
 function profileBlock(parent, type, label, value, selected) {
   const block = el('section', `story-block ${type}`), top = el('div', 'story-top'); top.append(el('h3', 'story-label', label));
+  block.id = `profile-story-${type}`;
   if (selected) { const tags = el('div', 'story-mates'), tag = el('span', 'mate-tag'), mini = el('span', 'mate-mini'); mini.append(portrait({ mateId: selected.id }, true)); tag.append(mini, el('span', '', `${selected.name} · #${selected.value}`)); tags.append(tag); top.append(tags); }
   block.append(top, el('p', 'story-text', value || '')); parent.append(block);
+}
+function storyPage(body) {
+  return body.clientWidth ? Math.round(body.scrollLeft / body.clientWidth) : 0;
+}
+function markStoryPage(body) {
+  const page = storyPage(body);
+  Array.from(body.previousElementSibling.children).forEach((dot, index) => {
+    if (index === page) dot.setAttribute('aria-current', 'true');
+    else dot.removeAttribute('aria-current');
+  });
+}
+function addStoryPager(container, body) {
+  body.id = 'profile-story-pages';
+  body.tabIndex = 0;
+  body.setAttribute('role', 'group');
+  body.setAttribute('aria-label', '자기소개 내용');
+  const pager = el('div', 'story-pagination');
+  pager.setAttribute('role', 'group');
+  pager.setAttribute('aria-label', '내용 페이지 선택');
+  const pages = Array.from(body.children);
+  function goTo(index) {
+    const page = Math.max(0, Math.min(pages.length - 1, index));
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    body.scrollTo({ left: page * body.clientWidth, behavior });
+  }
+  pages.forEach((panel, index) => {
+    const dot = el('button', 'story-dot');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', panel.querySelector('.story-label').textContent);
+    dot.setAttribute('aria-controls', panel.id);
+    dot.addEventListener('click', () => goTo(index));
+    pager.append(dot);
+  });
+  body.addEventListener('scroll', () => markStoryPage(body), { passive: true });
+  body.addEventListener('keydown', event => {
+    if (body.tabIndex < 0 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    goTo(storyPage(body) + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  const stories = el('div', 'card-stories');
+  stories.append(pager, body);
+  container.append(stories);
+  markStoryPage(body);
 }
 let profileFitFrame = 0;
 function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
 function fitProfile() {
   const dialog = $('profile-dialog'), node = $('profile-card'), viewport = $('profile-viewport'); if (!dialog.open) return;
-  const variants = dialog.classList.contains('presenting') ? [[20,15,22,172],[19,13,20,162],[18,11,18,150],[17,9,15,138],[16,8,12,124]] : [[18,13,20,148]];
+  const presenting = dialog.classList.contains('presenting');
+  const variants = presenting ? [[20,15,22,172],[19,13,20,162],[18,11,18,150],[17,9,15,138],[16,8,12,124]]
+    : [[18,10,14,216],[18,9,12,196],[17,8,11,180],[16,8,10,166]];
   let fits = false;
   for (const [font, gap, pad, size] of variants) {
     node.style.setProperty('--card-font-size', `${font}px`); node.style.setProperty('--card-gap', `${gap}px`); node.style.setProperty('--card-pad', `${pad}px`); node.style.setProperty('--portrait-size', `${size}px`);
-    if (node.getBoundingClientRect().height <= viewport.clientHeight + 1) { fits = true; break; }
+    if (node.offsetHeight <= viewport.clientHeight - (presenting ? 0 : 8) + 1) { fits = true; break; }
   }
   node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
 }
-function setPresentation(enabled) { $('profile-dialog').classList.toggle('presenting', enabled); $('present-card').textContent = enabled ? '기본 보기' : '크게 보기'; $('present-card').setAttribute('aria-pressed', String(enabled)); $('profile-viewport').scrollTop = 0; scheduleProfileFit(); }
+function setPresentation(enabled) {
+  $('profile-dialog').classList.toggle('presenting', enabled);
+  $('present-card').textContent = enabled ? '기본 보기' : '크게 보기';
+  $('present-card').setAttribute('aria-pressed', String(enabled));
+  $('profile-viewport').scrollTop = 0;
+  const body = $('profile-story-pages');
+  if (body) {
+    body.tabIndex = enabled ? -1 : 0;
+    if (!enabled) { body.scrollLeft = 0; markStoryPage(body); }
+  }
+  scheduleProfileFit();
+}
 function openProfile(card) {
   stopReactions(); state.current = card; const current = mate(card.mateId), aspiration = mate(card.aspirationMateId), node = $('profile-card'); node.replaceChildren();
   const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
+  const caption = el('div', 'identity-caption');
   const job = el('p', 'identity-job', card.jobInterest || '');
   job.setAttribute('aria-label', `관심 직무 ${card.jobInterest || ''}`);
-  heading.append(el('h2', '', card.name), job);
+  caption.append(el('h2', '', card.name), job);
+  heading.append(caption);
   if (card.dopamine?.trim()) {
     const dopamine = el('div', 'identity-dopamine');
     dopamine.append(el('h3', '', PROFILE_LABELS.dopamine), el('p', '', card.dopamine));
@@ -241,9 +300,16 @@ function openProfile(card) {
   profileBlock(body, 'current', PROFILE_LABELS.experience, card.experience, current);
   profileBlock(body, 'aspiration', PROFILE_LABELS.aspiration, card.attempts, aspiration);
   profileBlock(body, 'concern', PROFILE_LABELS.concern, card.concern);
-  node.append(body);
+  addStoryPager(node, body);
   $('profile-kind').textContent = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
-  $('edit-profile').hidden = !own(card); $('save-image').hidden = !own(card); setPresentation(false); $('reaction-stage').replaceChildren(); showDialog($('profile-dialog')); $('profile-viewport').scrollTop = 0; scheduleProfileFit(); document.fonts.ready.then(scheduleProfileFit); startReactions(card);
+  $('edit-profile').hidden = !own(card); $('save-image').hidden = !own(card); setPresentation(false); $('reaction-stage').replaceChildren(); showDialog($('profile-dialog')); $('profile-viewport').scrollTop = 0;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    node.animate?.([
+      { opacity: .3, transform: 'translateY(18px) rotate(-2deg) scale(.97)' },
+      { opacity: 1, transform: 'none' },
+    ], { duration: 250, easing: 'cubic-bezier(.2,.8,.25,1)' });
+  }
+  scheduleProfileFit(); document.fonts.ready.then(scheduleProfileFit); startReactions(card);
 }
 function closeProfile() { if ($('profile-dialog').open) $('profile-dialog').close(); setPresentation(false); stopReactions(); }
 const imageSaveDialog = $('image-save-dialog');
