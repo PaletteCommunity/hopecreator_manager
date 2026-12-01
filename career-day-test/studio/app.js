@@ -105,24 +105,37 @@ function cards() {
   real.sort((a, b) => Number(own(b)) - Number(own(a))); return real.length ? real : isShared ? [] : SAMPLE_CARDS;
 }
 let concernListKey = '';
-function renderConcerns(profiles) {
-  const withAnswers = profiles.filter(card => typeof card.concern === 'string' && card.concern.trim());
-  const participants = withAnswers.filter(card => !card.isDemo && !card.isTest);
-  const replies = (participants.length ? participants : withAnswers)
-    .map(card => card.concern.trim())
-    .sort((first, second) => first.localeCompare(second, 'ko'));
-  const key = JSON.stringify(replies);
-  if (key === concernListKey) return;
-  concernListKey = key;
-  const items = replies.map(reply => {
+function makeConcernNotes(replies) {
+  return replies.map(reply => {
     const item = el('li', 'concern-note-item');
     const bottle = el('span', 'concern-bottle');
     bottle.setAttribute('aria-hidden', 'true');
+    bottle.append(el('span', 'concern-bottle-cork'));
     item.append(el('p', 'concern-note', reply), bottle);
     return item;
   });
-  concernNotes.replaceChildren(...items);
-  $('concern-empty').hidden = items.length > 0;
+}
+
+function renderConcerns(profiles) {
+  const participantReplies = [];
+  const testReplies = [];
+  for (const card of profiles) {
+    const reply = typeof card.concern === 'string' ? card.concern.trim() : '';
+    if (!reply) continue;
+    const replies = card.isTest || card.isDemo ? testReplies : participantReplies;
+    replies.push(reply);
+  }
+  const compareReplies = (first, second) => first.localeCompare(second, 'ko');
+  participantReplies.sort(compareReplies);
+  testReplies.sort(compareReplies);
+
+  const key = JSON.stringify([participantReplies, testReplies]);
+  if (key === concernListKey) return;
+  concernListKey = key;
+  concernNotes.replaceChildren(...makeConcernNotes(participantReplies));
+  $('concern-example-notes').replaceChildren(...makeConcernNotes(testReplies));
+  $('concern-examples').hidden = testReplies.length === 0;
+  $('concern-empty').hidden = participantReplies.length + testReplies.length > 0;
 }
 
 function renderGallery(animateNew = false) {
