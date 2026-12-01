@@ -41,27 +41,19 @@
   list-style: none;
 }
 
-#hc-root #concern-examples {
-  margin-block-start: 34px;
-}
-
-#hc-root #concern-examples-title {
-  margin: 0 0 18px;
-  color: #52645c;
-  text-align: center;
-  font: 800 clamp(17px, 2.2vw, 22px)/1.35 var(--font-display);
-  font-variation-settings: 'DANC' 50;
-}
-
 #hc-root .concern-note-item {
   --note-paper: #fff6e9;
   --note-line: #e5c998;
   --note-delay: -1.2s;
   --note-offset: -5px;
+  --note-rest: 0px;
+  --note-angle: -1.4deg;
+  --note-entry-x: -75px;
   --bottle-tilt: -16deg;
   position: relative;
   display: grid;
   min-width: 0;
+  transform: translateY(var(--note-rest)) rotate(var(--note-angle));
   animation: hc-concern-drift 8s ease-in-out infinite;
   animation-delay: var(--note-delay);
 }
@@ -71,6 +63,8 @@
   --note-line: #e8d2a2;
   --note-delay: -4.4s;
   --note-offset: -4px;
+  --note-rest: 6px;
+  --note-angle: 1.7deg;
 }
 
 #hc-root .concern-note-item:nth-child(3n+3) {
@@ -78,6 +72,8 @@
   --note-line: #e6d8b9;
   --note-delay: -6.3s;
   --note-offset: -6px;
+  --note-rest: 2px;
+  --note-angle: .6deg;
 }
 
 #hc-root .concern-note {
@@ -183,6 +179,7 @@
 
 #hc-root .concern-note-item:nth-child(even) {
   --bottle-tilt: 15deg;
+  --note-entry-x: 75px;
 }
 
 #hc-root .concern-note-item:nth-child(even) .concern-note {
@@ -208,9 +205,27 @@
   animation-play-state: paused;
 }
 
+#hc-root .concern-note-item.is-arriving {
+  animation:
+    hc-concern-drift 8s ease-in-out var(--note-delay) infinite,
+    hc-concern-arrive 1050ms cubic-bezier(.19, .68, .3, 1) both;
+}
+
+#hc-root #concern-board.paused .concern-note-item.is-arriving,
+#hc-root:has(dialog[open]) .concern-note-item.is-arriving {
+  animation-name: hc-concern-drift;
+}
+
 @keyframes hc-concern-drift {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(var(--note-offset)); }
+  0%, 100% { transform: translateY(var(--note-rest)) rotate(var(--note-angle)); }
+  50% { transform: translateY(calc(var(--note-rest) + var(--note-offset))) rotate(var(--note-angle)); }
+}
+
+@keyframes hc-concern-arrive {
+  from { opacity: 0; translate: var(--note-entry-x) -22px; }
+  51% { opacity: 1; translate: 9px 3px; }
+  73% { translate: -3px -3px; }
+  to { translate: 0 0; }
 }
 
 @media (min-width: 370px) and (max-width: 590px) {
@@ -223,5 +238,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #hc-root .concern-note-item { animation: none; }
+  #hc-root #concern-board .concern-note-item { animation: none; }
 }

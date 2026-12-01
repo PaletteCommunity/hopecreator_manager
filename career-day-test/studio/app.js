@@ -16,7 +16,6 @@ const cardBoardElement = $('card-board');
 const cardBoard = cardBoardElement && createCardBoard(cardBoardElement);
 const views = ['world', 'grid', 'concern'];
 const concernBoard = $('concern-board'), concernNotes = $('concern-notes');
-$('concern-title').textContent = PROFILE_LABELS.concern;
 const SCOPE = `hc-pages-${new URL('../', import.meta.url).pathname}`;
 const KEY = `${SCOPE}-draft`, OWN = `${SCOPE}-own`;
 const GENERATION = `${SCOPE}-generation`;
@@ -104,38 +103,56 @@ function cards() {
   const real = [...state.cards]; if (state.mine && !real.some(c => c.id === state.mine.id)) real.unshift(state.mine);
   real.sort((a, b) => Number(own(b)) - Number(own(a))); return real.length ? real : isShared ? [] : SAMPLE_CARDS;
 }
-let concernListKey = '';
-function makeConcernNotes(replies) {
-  return replies.map(reply => {
-    const item = el('li', 'concern-note-item');
-    const bottle = el('span', 'concern-bottle');
-    bottle.setAttribute('aria-hidden', 'true');
-    bottle.append(el('span', 'concern-bottle-cork'));
-    item.append(el('p', 'concern-note', reply), bottle);
-    return item;
-  });
+const concernItems = new Map();
+
+function makeConcernNote(reply, arriving) {
+  const item = el('li', 'concern-note-item');
+  const bottle = el('span', 'concern-bottle');
+  bottle.setAttribute('aria-hidden', 'true');
+  bottle.append(el('span', 'concern-bottle-cork'));
+  item.append(el('p', 'concern-note', reply), bottle);
+  if (arriving) {
+    item.classList.add('is-arriving');
+    const finish = event => {
+      if (event.animationName !== 'hc-concern-arrive') return;
+      item.classList.remove('is-arriving');
+      item.removeEventListener('animationend', finish);
+      item.removeEventListener('animationcancel', finish);
+    };
+    item.addEventListener('animationend', finish);
+    item.addEventListener('animationcancel', finish);
+  }
+  return item;
 }
 
-function renderConcerns(profiles) {
-  const participantReplies = [];
-  const testReplies = [];
+function renderConcerns(profiles, animateNew) {
+  const active = new Set();
+  const added = [];
   for (const card of profiles) {
     const reply = typeof card.concern === 'string' ? card.concern.trim() : '';
     if (!reply) continue;
-    const replies = card.isTest || card.isDemo ? testReplies : participantReplies;
-    replies.push(reply);
+    active.add(card.id);
+    const existing = concernItems.get(card.id);
+    if (existing) {
+      if (existing.firstElementChild.textContent !== reply) existing.firstElementChild.textContent = reply;
+      continue;
+    }
+    const item = makeConcernNote(reply, animateNew && !state.paused && !reducedMotion.matches);
+    concernItems.set(card.id, item);
+    added.push({ item, time: card.createdAt || '', order: Math.random() });
   }
-  const compareReplies = (first, second) => first.localeCompare(second, 'ko');
-  participantReplies.sort(compareReplies);
-  testReplies.sort(compareReplies);
-
-  const key = JSON.stringify([participantReplies, testReplies]);
-  if (key === concernListKey) return;
-  concernListKey = key;
-  concernNotes.replaceChildren(...makeConcernNotes(participantReplies));
-  $('concern-example-notes').replaceChildren(...makeConcernNotes(testReplies));
-  $('concern-examples').hidden = testReplies.length === 0;
-  $('concern-empty').hidden = participantReplies.length + testReplies.length > 0;
+  for (const [id, item] of concernItems) {
+    if (active.has(id)) continue;
+    item.remove();
+    concernItems.delete(id);
+  }
+  if (added.length) {
+    added.sort(animateNew
+      ? (first, second) => second.time.localeCompare(first.time)
+      : (first, second) => first.order - second.order);
+    concernNotes.prepend(...added.map(note => note.item));
+  }
+  $('concern-empty').hidden = concernItems.size > 0;
 }
 
 function renderGallery(animateNew = false) {
@@ -160,7 +177,7 @@ function renderGallery(animateNew = false) {
   for (const id of walkers.keys()) if (!profiles.some(c => c.id === id)) walkers.delete(id);
   if (cardBoard) cardBoard.replace(tiles);
   else $('card-grid').replaceChildren(...tiles);
-  renderConcerns(profiles);
+  renderConcerns(profiles, animateNew);
   renderView();
   const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); icon.classList.add('hud-icon'); icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true'); const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 5a3 3 0 1 0 6 0 3 3 0 0 0-6 0Zm-1 9h8v-1a4 4 0 0 0-8 0v1Z'); path.setAttribute('fill', 'currentColor'); icon.append(path); $('dock-button').replaceChildren(icon, el('span', 'caption', state.mine ? '내 카드' : '내 카드 만들기'));
 }
