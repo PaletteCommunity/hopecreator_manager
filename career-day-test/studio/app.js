@@ -108,33 +108,22 @@ let concernListKey = '';
 function renderConcerns(profiles) {
   const withAnswers = profiles.filter(card => typeof card.concern === 'string' && card.concern.trim());
   const participants = withAnswers.filter(card => !card.isDemo && !card.isTest);
-  const visible = participants.length ? participants : withAnswers;
-  const key = JSON.stringify(visible.map(card => [card.id, card.name, card.concern]));
+  const replies = (participants.length ? participants : withAnswers)
+    .map(card => card.concern.trim())
+    .sort((first, second) => first.localeCompare(second, 'ko'));
+  const key = JSON.stringify(replies);
   if (key === concernListKey) return;
   concernListKey = key;
-  const focusId = concernNotes.contains(document.activeElement) ? document.activeElement.dataset.cardId : null;
-  let restoreFocus;
-  const items = visible.map(card => {
-    const item = el('li', 'concern-note-item'), button = el('button', 'concern-note');
-    button.type = 'button';
-    button.dataset.cardId = card.id;
-    button.setAttribute('aria-haspopup', 'dialog');
-    button.append(el('span', 'concern-note-text', card.concern), el('span', 'concern-note-author', card.name));
-    item.append(button);
-    if (card.id === focusId) restoreFocus = button;
+  const items = replies.map(reply => {
+    const item = el('li', 'concern-note-item');
+    const bottle = el('span', 'concern-bottle');
+    bottle.setAttribute('aria-hidden', 'true');
+    item.append(el('p', 'concern-note', reply), bottle);
     return item;
   });
   concernNotes.replaceChildren(...items);
   $('concern-empty').hidden = items.length > 0;
-  restoreFocus?.focus({ preventScroll: true });
 }
-
-concernNotes.addEventListener('click', event => {
-  const button = event.target.closest('.concern-note');
-  if (!button) return;
-  const card = cards().find(entry => entry.id === button.dataset.cardId);
-  if (card) openProfile(card, 'concern');
-});
 
 function renderGallery(animateNew = false) {
   const profiles = cards();
@@ -354,10 +343,10 @@ function addStoryPager(container, body) {
   pager.setAttribute('role', 'group');
   pager.setAttribute('aria-label', '내용 페이지 선택');
   const pages = Array.from(body.children);
-  function goTo(index, behavior = reducedMotion.matches ? 'instant' : 'smooth') {
+  function goTo(index) {
     const page = Math.max(0, Math.min(pages.length - 1, index));
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     body.scrollTo({ left: page * body.clientWidth, behavior });
-    if (behavior === 'instant') markStoryPage(body);
   }
   pages.forEach((panel, index) => {
     const dot = el('button', 'story-dot');
@@ -377,7 +366,6 @@ function addStoryPager(container, body) {
   stories.append(pager, body);
   container.append(stories);
   markStoryPage(body);
-  return goTo;
 }
 let profileFitFrame = 0;
 function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
@@ -391,7 +379,7 @@ function fitProfile() {
   }
   node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
 }
-function openProfile(card, initialStory = '') {
+function openProfile(card) {
   if (!own(card)) finishBrowseTip();
   stopReactions(); state.current = card; const current = mate(card.mateId), aspiration = mate(card.aspirationMateId), node = $('profile-card'); node.replaceChildren();
   const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
@@ -413,16 +401,11 @@ function openProfile(card, initialStory = '') {
   profileBlock(body, 'current', PROFILE_LABELS.experience, card.experience, current);
   profileBlock(body, 'aspiration', PROFILE_LABELS.aspiration, card.attempts, aspiration);
   profileBlock(body, 'concern', PROFILE_LABELS.concern, card.concern);
-  const goToStory = addStoryPager(node, body);
+  addStoryPager(node, body);
   $('profile-actions').hidden = !own(card);
   $('reaction-stage').replaceChildren();
   showDialog($('profile-dialog'));
   $('profile-viewport').scrollTop = 0;
-  if (initialStory) {
-    fitProfile();
-    const page = [...body.children].findIndex(panel => panel.id === `profile-story-${initialStory}`);
-    goToStory(page, 'instant');
-  }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     node.animate?.([
       { opacity: .3, transform: 'translateY(18px) rotate(-2deg) scale(.97)' },
