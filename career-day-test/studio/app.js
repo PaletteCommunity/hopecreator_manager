@@ -14,6 +14,9 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, value) => { const node = document.createElement(tag); if (cls) node.className = cls; if (value !== undefined) node.textContent = value; return node; };
 const cardBoardElement = $('card-board');
 const cardBoard = cardBoardElement && createCardBoard(cardBoardElement);
+const views = ['world', 'grid', 'concern'];
+const concernBoard = $('concern-board'), concernNotes = $('concern-notes');
+$('concern-title').textContent = PROFILE_LABELS.concern;
 const SCOPE = `hc-pages-${new URL('../', import.meta.url).pathname}`;
 const KEY = `${SCOPE}-draft`, OWN = `${SCOPE}-own`;
 const GENERATION = `${SCOPE}-generation`;
@@ -47,7 +50,7 @@ function syncOnboarding() {
   }
   if (editor.open || drawing.open) return onboarding.show(null);
   if (browseTipPending) return onboarding.show('browse', $('island-screen'));
-  onboarding.show(welcomeReady && !state.mine ? 'welcome' : null, $('island-screen'));
+  onboarding.show(welcomeReady && !state.mine && state.view !== 'concern' ? 'welcome' : null, $('island-screen'));
 }
 function finishBrowseTip() {
   if (!browseTipPending) return;
@@ -101,12 +104,44 @@ function cards() {
   const real = [...state.cards]; if (state.mine && !real.some(c => c.id === state.mine.id)) real.unshift(state.mine);
   real.sort((a, b) => Number(own(b)) - Number(own(a))); return real.length ? real : isShared ? [] : SAMPLE_CARDS;
 }
+let concernListKey = '';
+function renderConcerns(profiles) {
+  const withAnswers = profiles.filter(card => typeof card.concern === 'string' && card.concern.trim());
+  const participants = withAnswers.filter(card => !card.isDemo && !card.isTest);
+  const visible = participants.length ? participants : withAnswers;
+  const key = JSON.stringify(visible.map(card => [card.id, card.name, card.concern]));
+  if (key === concernListKey) return;
+  concernListKey = key;
+  const focusId = concernNotes.contains(document.activeElement) ? document.activeElement.dataset.cardId : null;
+  let restoreFocus;
+  const items = visible.map(card => {
+    const item = el('li', 'concern-note-item'), button = el('button', 'concern-note');
+    button.type = 'button';
+    button.dataset.cardId = card.id;
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.append(el('span', 'concern-note-text', card.concern), el('span', 'concern-note-author', card.name));
+    item.append(button);
+    if (card.id === focusId) restoreFocus = button;
+    return item;
+  });
+  concernNotes.replaceChildren(...items);
+  $('concern-empty').hidden = items.length > 0;
+  restoreFocus?.focus({ preventScroll: true });
+}
+
+concernNotes.addEventListener('click', event => {
+  const button = event.target.closest('.concern-note');
+  if (!button) return;
+  const card = cards().find(entry => entry.id === button.dataset.cardId);
+  if (card) openProfile(card, 'concern');
+});
+
 function renderGallery(animateNew = false) {
   const profiles = cards();
   const tiles = [];
   let arriving = 0;
   $('avatars').replaceChildren();
-  $('empty-state').textContent = isShared && !profiles.length ? '아직 등록된 카드가 없습니다.' : ''; $('empty-state').hidden = !!profiles.length;
+  $('empty-state').textContent = isShared && !profiles.length ? '아직 등록된 카드가 없습니다.' : '';
   for (const [index, card] of profiles.entries()) {
     const button = el('button', `avatar-button${own(card) ? ' mine' : ''}`); button.type = 'button'; button.setAttribute('aria-label', `${card.isDemo ? '예시 ' : ''}${card.name}의 카드 보기`);
     const art = el('span', 'avatar-art'); art.append(portrait(card)); const greeting = el('span', 'encounter-mark', '👋'); greeting.setAttribute('aria-hidden', 'true');
@@ -123,18 +158,24 @@ function renderGallery(animateNew = false) {
   for (const id of walkers.keys()) if (!profiles.some(c => c.id === id)) walkers.delete(id);
   if (cardBoard) cardBoard.replace(tiles);
   else $('card-grid').replaceChildren(...tiles);
+  renderConcerns(profiles);
   renderView();
   const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); icon.classList.add('hud-icon'); icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true'); const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', 'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 5a3 3 0 1 0 6 0 3 3 0 0 0-6 0Zm-1 9h8v-1a4 4 0 0 0-8 0v1Z'); path.setAttribute('fill', 'currentColor'); icon.append(path); $('dock-button').replaceChildren(icon, el('span', 'caption', state.mine ? '내 카드' : '내 카드 만들기'));
 }
 
 function renderView() {
   const showWorld = state.view === 'world';
+  const showCards = state.view === 'grid';
+  const showConcerns = state.view === 'concern';
   $('world').hidden = !showWorld;
-  if (cardBoard) cardBoard.setVisible(!showWorld);
-  else $('card-grid').hidden = showWorld;
-  $('motion-toggle').hidden = !showWorld;
+  if (cardBoard) cardBoard.setVisible(showCards);
+  else $('card-grid').hidden = !showCards;
+  concernBoard.hidden = !showConcerns;
+  concernBoard.classList.toggle('paused', state.paused);
+  $('empty-state').hidden = showConcerns || walkers.size > 0;
+  $('motion-toggle').hidden = showCards;
   $('motion-toggle').textContent = state.paused ? '▷' : 'Ⅱ'; $('motion-toggle').setAttribute('aria-label', state.paused ? '움직임 켜기' : '움직임 멈추기'); $('motion-toggle').title = state.paused ? '움직임 켜기' : '움직임 멈추기'; $('motion-toggle').setAttribute('aria-pressed', String(state.paused));
-  for (const view of ['world', 'grid']) { $(`${view}-view`).classList.toggle('selected', state.view === view); $(`${view}-view`).setAttribute('aria-pressed', String(state.view === view)); }
+  for (const view of views) { $(`${view}-view`).classList.toggle('selected', state.view === view); $(`${view}-view`).setAttribute('aria-pressed', String(state.view === view)); }
   $('world').classList.toggle('paused', state.paused);
 }
 let frame = 0, wasMoving = false;
@@ -313,10 +354,10 @@ function addStoryPager(container, body) {
   pager.setAttribute('role', 'group');
   pager.setAttribute('aria-label', '내용 페이지 선택');
   const pages = Array.from(body.children);
-  function goTo(index) {
+  function goTo(index, behavior = reducedMotion.matches ? 'instant' : 'smooth') {
     const page = Math.max(0, Math.min(pages.length - 1, index));
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     body.scrollTo({ left: page * body.clientWidth, behavior });
+    if (behavior === 'instant') markStoryPage(body);
   }
   pages.forEach((panel, index) => {
     const dot = el('button', 'story-dot');
@@ -336,6 +377,7 @@ function addStoryPager(container, body) {
   stories.append(pager, body);
   container.append(stories);
   markStoryPage(body);
+  return goTo;
 }
 let profileFitFrame = 0;
 function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
@@ -349,7 +391,7 @@ function fitProfile() {
   }
   node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
 }
-function openProfile(card) {
+function openProfile(card, initialStory = '') {
   if (!own(card)) finishBrowseTip();
   stopReactions(); state.current = card; const current = mate(card.mateId), aspiration = mate(card.aspirationMateId), node = $('profile-card'); node.replaceChildren();
   const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
@@ -371,11 +413,16 @@ function openProfile(card) {
   profileBlock(body, 'current', PROFILE_LABELS.experience, card.experience, current);
   profileBlock(body, 'aspiration', PROFILE_LABELS.aspiration, card.attempts, aspiration);
   profileBlock(body, 'concern', PROFILE_LABELS.concern, card.concern);
-  addStoryPager(node, body);
+  const goToStory = addStoryPager(node, body);
   $('profile-actions').hidden = !own(card);
   $('reaction-stage').replaceChildren();
   showDialog($('profile-dialog'));
   $('profile-viewport').scrollTop = 0;
+  if (initialStory) {
+    fitProfile();
+    const page = [...body.children].findIndex(panel => panel.id === `profile-story-${initialStory}`);
+    goToStory(page, 'instant');
+  }
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     node.animate?.([
       { opacity: .3, transform: 'translateY(18px) rotate(-2deg) scale(.97)' },
@@ -423,7 +470,15 @@ $('character-preview').addEventListener('click', openDrawing); for (const id of 
 document.querySelector('.close-editor').addEventListener('click', () => $('editor').close()); $('close-profile').addEventListener('click', closeProfile); $('profile-dialog').addEventListener('close', stopReactions);
 $('dock-button').addEventListener('click', () => state.mine ? openProfile(state.mine) : openEditor()); $('edit-profile').addEventListener('click', openEditor); $('save-image').addEventListener('click', saveImage);
 $('profile-viewport').addEventListener('scroll', positionReactions, { passive: true }); new ResizeObserver(scheduleProfileFit).observe($('profile-viewport')); window.addEventListener('resize', scheduleProfileFit); window.visualViewport?.addEventListener('resize', scheduleProfileFit); document.fonts.addEventListener('loadingdone', scheduleProfileFit);
-for (const view of ['world', 'grid']) $(`${view}-view`).addEventListener('click', () => { finishBrowseTip(); state.view = view; renderView(); }); $('motion-toggle').addEventListener('click', () => { state.paused = !state.paused; renderView(); });
+for (const view of views) {
+  $(`${view}-view`).addEventListener('click', () => {
+    finishBrowseTip();
+    state.view = view;
+    renderView();
+    syncOnboarding();
+  });
+}
+$('motion-toggle').addEventListener('click', () => { state.paused = !state.paused; renderView(); });
 $('qr-open').addEventListener('click', () => showDialog($('qr-dialog'))); $('qr-close').addEventListener('click', () => $('qr-dialog').close());
 for (const button of document.querySelectorAll('[data-reaction]')) button.addEventListener('click', () => sendReaction(button.dataset.reaction));
 for (const dialog of document.querySelectorAll('dialog')) {
