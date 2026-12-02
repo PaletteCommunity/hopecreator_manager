@@ -4,7 +4,7 @@ import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
 import { CARD_VERSION, GROUPS, isGroup, QUESTIONS, LEGACY_LABELS, profileSections } from './profile-contract.js';
 import { createPhotoCropper } from './photo-crop.js';
-import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=unlocked-avatar-1';
+import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=round-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
 import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js?v=career-2027-1';

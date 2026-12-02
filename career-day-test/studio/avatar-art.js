@@ -3,27 +3,36 @@ const colors = ['#e4a972', '#9ccabe', '#b5aed9', '#e6a7ac', '#bcce86', '#8ec1db'
 export function drawAvatarSilhouette(ctx, size) {
   ctx.save();
   ctx.scale(size, size);
-  ctx.fillStyle = '#bfb7b1';
+
+  const oval = (x, y, width, height, angle = 0) => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, width, height, angle, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  const shade = ctx.createLinearGradient(0, .19, 0, .83);
+  shade.addColorStop(0, '#ded8d4');
+  shade.addColorStop(1, '#bfb5af');
+  ctx.fillStyle = shade;
+  oval(.23, .55, .093, .053, -.45);
+  oval(.76, .47, .058, .095, .62);
+  oval(.39, .765, .075, .063, -.14);
+  oval(.61, .765, .075, .063, .14);
+  oval(.5, .48, .298, .293);
+
+  ctx.fillStyle = '#d2a49f';
+  oval(.352, .522, .038, .018);
+  oval(.648, .522, .038, .018);
+  ctx.fillStyle = '#6b5d58';
+  oval(.416, .462, .018, .023);
+  oval(.584, .462, .018, .023);
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = .016;
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(.31, .37);
-  ctx.bezierCurveTo(.32, .23, .40, .15, .53, .15);
-  ctx.bezierCurveTo(.66, .15, .72, .25, .72, .38);
-  ctx.bezierCurveTo(.72, .42, .71, .44, .70, .47);
-  ctx.bezierCurveTo(.77, .46, .80, .41, .81, .34);
-  ctx.bezierCurveTo(.82, .28, .88, .26, .91, .31);
-  ctx.bezierCurveTo(.95, .37, .90, .51, .75, .57);
-  ctx.bezierCurveTo(.77, .66, .73, .72, .67, .76);
-  ctx.bezierCurveTo(.69, .82, .69, .88, .62, .89);
-  ctx.bezierCurveTo(.55, .90, .53, .84, .54, .79);
-  ctx.bezierCurveTo(.51, .80, .47, .80, .43, .79);
-  ctx.bezierCurveTo(.43, .85, .40, .89, .34, .88);
-  ctx.bezierCurveTo(.27, .87, .27, .81, .31, .75);
-  ctx.bezierCurveTo(.25, .72, .22, .66, .23, .60);
-  ctx.bezierCurveTo(.19, .64, .13, .66, .10, .62);
-  ctx.bezierCurveTo(.06, .57, .15, .47, .28, .45);
-  ctx.bezierCurveTo(.30, .43, .30, .41, .31, .37);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(.474, .514);
+  ctx.quadraticCurveTo(.5, .547, .526, .514);
+  ctx.stroke();
   ctx.restore();
 }
 
