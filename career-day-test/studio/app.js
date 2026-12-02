@@ -2,12 +2,12 @@ import * as islandApi from './api-client.js?v=card-faces-1';
 import { subscribeLive, liveConnected } from './live-client.js?v=career-2027-1';
 import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
-import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_FACE_LABELS, PROFILE_TRAITS, TRAIT_MAX, profileSections, profileTraitValues } from './profile-contract.js?v=card-lift-1';
+import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_TRAITS, TRAIT_MAX, profileSections, profileTraitValues } from './profile-contract.js?v=card-copy-1';
 import { createPhotoCropper } from './photo-crop.js';
 import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=eyes-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js?v=nameplate-1';
+import { createImageSaver } from './image-save.js?v=card-copy-1';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
 import { createOnboarding } from './onboarding.js?v=unlocked-avatar-1';
@@ -409,11 +409,10 @@ function makeProfileFront(card) {
   scene.append(portrait(card, drawProfileStrokes));
   const traits = el('section', 'face-traits');
   const values = profileTraitValues(card);
-  const traitHeader = el('h3', 'traits-heading', PROFILE_FACE_LABELS.front);
-  if (!values) traitHeader.append(el('small', 'trait-state', '미입력'));
+  if (!values) traits.append(el('p', 'trait-state', '미입력'));
   const list = el('div', 'trait-list');
   PROFILE_TRAITS.forEach((trait, index) => {
-    const { row, rail, track } = traitRow(trait, 'h4');
+    const { row, rail, track } = traitRow(trait, 'h3');
     const value = values?.[index];
     rail.setAttribute('role', 'img');
     rail.setAttribute('aria-label', value === undefined ? '미입력' : traitValueText(trait, value));
@@ -424,7 +423,7 @@ function makeProfileFront(card) {
     }
     list.append(row);
   });
-  traits.append(traitHeader, list);
+  traits.append(list);
   front.append(header, scene, traits);
   return front;
 }
@@ -434,7 +433,7 @@ function makeProfileBack(card) {
   back.id = 'profile-back';
   back.setAttribute('aria-label', '카드 뒷면');
   const header = el('header', 'face-heading');
-  header.append(el('p', 'face-kicker', PROFILE_FACE_LABELS.back), el('h2', 'face-name', card.name));
+  header.append(el('h2', 'face-name', card.name));
   const body = el('div', 'card-body');
   for (const section of profileSections(card)) profileBlock(body, section.kind, section.label, section.value);
   back.append(header, body);

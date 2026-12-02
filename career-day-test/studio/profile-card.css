@@ -156,23 +156,14 @@
   background: linear-gradient(145deg, #fffaf0 8%, #fff0dc 100%);
 }
 #hc-root .face-traits { margin-top: 13px; }
-#hc-root :is(.traits-heading,.resume-traits legend,.resume-side-title) {
-  padding: 0;
-  color: #285749;
-  font: 800 17px/1.25 var(--font-display);
+#hc-root .trait-state {
+  margin: 0 0 5px;
+  text-align: right;
+  font: 500 12px/1.2 HCProfileBody, var(--font-body);
+  color: #735847;
 }
-#hc-root .traits-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 2px 0 7px;
-  color: #7e4228;
-}
-#hc-root .trait-state { font: 500 12px/1.2 HCProfileBody, var(--font-body); color: #735847; }
 #hc-root #editor .resume-traits { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
-#hc-root #editor .resume-traits legend { padding: 0 0 1px; }
-#hc-root #editor .resume-side-title { margin: 18px 0 4px; }
+#hc-root #editor .resume-traits + .resume-section { margin-top: 14px; }
 #hc-root .trait-list { display: grid; gap: 8px 17px; }
 #hc-root .trait-row { min-width: 0; }
 #hc-root .trait-title {
@@ -219,7 +210,6 @@
   left: var(--trait-position);
   transform: translate(-50%, -50%);
 }
-#hc-root #editor :is(.resume-traits legend,.resume-side-title) { color: #694a36; }
 #hc-root #editor .resume-traits .trait-list { gap: 0; }
 #hc-root #editor .resume-traits .resume-prompt {
   margin: 0;
@@ -279,11 +269,6 @@
   padding: 11px 14px 12px;
   border-radius: 11px;
   background: linear-gradient(140deg, #eef1d8, #b9e1d6);
-}
-#hc-root #profile-card .face-kicker {
-  margin: 0 0 5px;
-  color: #35675a;
-  font: 800 14px/1.2 var(--font-display);
 }
 #hc-root #profile-card .card-body { display: grid; margin: 0; gap: 0; }
 #hc-root #profile-card .story-block { min-width: 0; margin: 0; padding: 10px 0; }

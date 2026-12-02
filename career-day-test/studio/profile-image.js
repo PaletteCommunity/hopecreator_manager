@@ -1,5 +1,5 @@
 // The on-screen preview and the downloaded PNG use this same measured layout.
-import { profileTraitValues, PROFILE_FACE_LABELS, PROFILE_TRAITS, profileSections, TRAIT_MAX } from './profile-contract.js?v=card-lift-1';
+import { profileTraitValues, PROFILE_TRAITS, profileSections, TRAIT_MAX } from './profile-contract.js?v=card-copy-1';
 import { drawFallbackAvatar } from './avatar-art.js';
 
 const SYSTEM = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -14,7 +14,6 @@ const FONT = {
   answer: '700 37px ' + ANSWERS,
   dopamineHeading: '800 33px ' + DISPLAY,
   dopamineAnswer: '700 39px ' + ANSWERS,
-  faceLabel: '800 32px ' + DISPLAY,
   traitTitle: '800 30px ' + DISPLAY,
   traitEnd: '500 27px ' + BODY,
 };
@@ -202,7 +201,7 @@ function measureFront(ctx, card) {
 
 function measureBack(ctx, card, minHeight) {
   const { name, nameFont } = measureName(ctx, card, 77);
-  const nameY = FRAME.y + 155;
+  const nameY = FRAME.y + 111;
   const headerBottom = nameY + (name.length - 1) * BACK_NAME_STEP + 38;
   let sectionTop = headerBottom + 32;
   const sections = profileSections(card).map(({ kind, label, value }) => {
@@ -315,7 +314,6 @@ function paintBackHeader(ctx, layout) {
     ctx.stroke();
   }
   ctx.restore();
-  textLines(ctx, [PROFILE_FACE_LABELS.back], CONTENT.x, FRAME.y + 77, 0, FONT.faceLabel, '#35675a');
   textLines(ctx, layout.name, CONTENT.x, layout.nameY, BACK_NAME_STEP, layout.nameFont, '#274637');
 }
 

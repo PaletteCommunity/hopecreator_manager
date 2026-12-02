@@ -1,4 +1,4 @@
-import { createProfileImages } from './profile-image.js?v=nameplate-1';
+import { createProfileImages } from './profile-image.js?v=card-copy-1';
 
 async function pngBlob(canvas) {
   if (typeof canvas.toBlob === 'function') {
