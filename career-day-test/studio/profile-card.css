@@ -299,6 +299,8 @@
   width: min(480px, calc(100% - 24px));
   max-height: calc(100dvh - 24px);
   overflow: hidden;
+  background: #fffcf7;
+  border: 1px solid #dfcbbd;
 }
 
 #hc-root #image-save-dialog[open] {
@@ -308,13 +310,15 @@
 
 #hc-root #image-save-dialog .dialog-header {
   flex: none;
-  padding: 8px 12px;
+  padding: 7px 12px;
 }
 
 #hc-root #image-save-dialog .image-save-scroll {
   min-height: 0;
   overflow: auto;
-  padding-inline: 12px;
+  margin-inline: 10px;
+  border-radius: 12px;
+  background: #f4ede7;
   overscroll-behavior: contain;
 }
 
@@ -339,16 +343,17 @@
 #hc-root #image-save-dialog .image-save-actions > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 7px;
 }
 
 #hc-root #image-save-dialog .image-save-actions .button {
   display: inline-flex;
-  flex: 1 1 auto;
+  flex: 1 1 125px;
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 8px;
+  font-size: clamp(14px, 4vw, 16px);
   text-decoration: none;
 }
 

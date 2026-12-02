@@ -9,7 +9,7 @@ export const QUESTIONS = Object.freeze({
   attempts: '요즘 가장 몰입해서 배우고 있는 것은?',
   experience: '2026년 나를 가장 성장하게 해준 경험은?',
   concern: '진로와 관련해서 남들과 함께 나누고 싶은 고민이 있다면?',
-  bucketList: '2027년 꼭 이루고 싶은 버킷리스트가 있다면?',
+  bucketList: '2027년 진로와 관련해 꼭 이루고 싶은 버킷리스트가 있다면?',
 });
 export const LEGACY_LABELS = Object.freeze({
   dopamine: '요즘 나의 도파민', experience: '나를 소개하는 에피소드',
@@ -26,7 +26,7 @@ export function profileSections(card) {
   const current = card.profileVersion === CARD_VERSION;
   const labels = current ? QUESTIONS : LEGACY_LABELS;
   const sections = current
-    ? [['aspiration', 'attempts'], ['current', 'experience'], ['concern', 'concern'], ['bucket', 'bucketList']]
+    ? [['aspiration', 'attempts'], ['current', 'experience'], ['bucket', 'bucketList'], ['concern', 'concern']]
     : [['current', 'experience'], ['aspiration', 'attempts'], ['concern', 'concern']];
   return sections.map(([kind, key]) => ({ kind, label: labels[key], value: card[key] }))
     .filter(({ value }) => typeof value === 'string' && value.trim());
