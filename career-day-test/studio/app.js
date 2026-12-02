@@ -4,13 +4,13 @@ import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
 import { CARD_VERSION, GROUPS, isGroup, QUESTIONS, LEGACY_LABELS, profileSections } from './profile-contract.js';
 import { createPhotoCropper } from './photo-crop.js';
-import { drawFallbackAvatar } from './avatar-art.js';
+import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=unlocked-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
 import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js?v=career-2027-1';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
-import { createOnboarding } from './onboarding.js?v=career-2027-1';
+import { createOnboarding } from './onboarding.js?v=unlocked-avatar-1';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
 const $ = id => document.getElementById(id);
@@ -94,8 +94,10 @@ function portrait(card, draw = drawStrokes) {
   else {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 300;
-    if (card.strokes?.length) draw(canvas.getContext('2d'), card.strokes, 300);
-    else drawFallbackAvatar(canvas.getContext('2d'), card, 300);
+    const ctx = canvas.getContext('2d');
+    if (card.strokes?.length) draw(ctx, card.strokes, 300);
+    else if (card.id || card.name) drawFallbackAvatar(ctx, card, 300);
+    else drawAvatarSilhouette(ctx, 300);
     img.src = canvas.toDataURL();
   }
   out.append(img);
@@ -263,10 +265,7 @@ function isComplete() {
 }
 let previewPhoto, previewStrokes;
 function updateForm() {
-  const complete = isComplete(), target = $('character-preview');
-  $('photo-lock').hidden = complete;
-  target.classList.toggle('locked', !complete);
-  target.setAttribute('aria-label', complete ? '내 캐릭터 만들기' : '모든 칸 작성 후 내 캐릭터 만들기');
+  $('character-preview').setAttribute('aria-label', hasAvatar() ? '내 캐릭터 바꾸기' : '내 캐릭터 만들기');
   if (previewPhoto !== state.avatarPhoto || previewStrokes !== state.strokes) {
     $('preview-art').replaceChildren(portrait({ avatarPhoto: state.avatarPhoto, strokes: state.strokes }));
     previewPhoto = state.avatarPhoto;
@@ -299,15 +298,6 @@ function openEditor() {
 }
 
 function openCharacterPicker() {
-  if (!isComplete()) {
-    const lock = $('character-preview');
-    lock.classList.remove('is-shaking');
-    void lock.offsetWidth;
-    lock.classList.add('is-shaking');
-    setTimeout(() => lock.classList.remove('is-shaking'), 500);
-    toast('모든 칸을 채운 뒤 내 캐릭터를 만들어 주세요.', 5000);
-    return;
-  }
   showDialog($('character-mode-dialog'));
 }
 
@@ -335,10 +325,10 @@ async function submit(event) {
 const canvas = $('drawing'), context = canvas.getContext('2d'); let pointer = null, activeStroke = null, drawingStrokes = [];
 function redraw() { context.clearRect(0, 0, 600, 600); drawStrokes(context, drawingStrokes, 600); }
 function point(event) { const r = canvas.getBoundingClientRect(); return [(event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height].map(v => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 1000); }
-canvas.addEventListener('pointerdown', e => { if (pointer !== null || !isComplete()) return; if (drawingStrokes.length >= 100 || drawingStrokes.reduce((n, s) => n + s.points.length, 0) >= 5900) return toast('그림이 복잡해졌어요. 일부를 지워주세요.'); e.preventDefault(); pointer = e.pointerId; canvas.setPointerCapture(pointer); activeStroke = { color: state.pen, width: state.width, points: [point(e)] }; drawingStrokes.push(activeStroke); redraw(); });
+canvas.addEventListener('pointerdown', e => { if (pointer !== null || !e.isPrimary || e.button !== 0) return; if (drawingStrokes.length >= 100 || drawingStrokes.reduce((n, s) => n + s.points.length, 0) >= 5900) return toast('그림이 복잡해졌어요. 일부를 지워주세요.'); e.preventDefault(); pointer = e.pointerId; canvas.setPointerCapture(pointer); activeStroke = { color: state.pen, width: state.width, points: [point(e)] }; drawingStrokes.push(activeStroke); redraw(); });
 canvas.addEventListener('pointermove', e => { if (pointer !== e.pointerId || !activeStroke || activeStroke.points.length >= 600) return; const p = point(e), last = activeStroke.points.at(-1); if (Math.hypot(p[0] - last[0], p[1] - last[1]) < .002) return; if (drawingStrokes.reduce((n, s) => n + s.points.length, 0) < 6000) { activeStroke.points.push(p); redraw(); } });
 function endStroke(e) { if (pointer !== e.pointerId) return; pointer = null; activeStroke = null; }
-canvas.addEventListener('pointerup', endStroke); canvas.addEventListener('pointercancel', endStroke);
+canvas.addEventListener('pointerup', endStroke); canvas.addEventListener('pointercancel', endStroke); canvas.addEventListener('lostpointercapture', endStroke);
 $('undo-drawing').addEventListener('click', () => { drawingStrokes.pop(); redraw(); }); $('clear-drawing').addEventListener('click', () => { drawingStrokes = []; redraw(); });
 PENS.forEach(([color, label], i) => {
   const b = el('button', 'pen-color');
