@@ -72,14 +72,26 @@ function traitRow(trait, titleTag) {
   const rail = el('div', 'trait-rail');
   const track = el('div', 'trait-track');
   track.setAttribute('aria-hidden', 'true');
-  for (let tick = 0; tick <= TRAIT_MAX; tick++) track.append(el('span', 'trait-tick'));
+  for (let step = 0; step <= TRAIT_MAX; step++) {
+    const tick = el('span', 'trait-tick');
+    tick.style.left = `${step / TRAIT_MAX * 100}%`;
+    track.append(tick);
+  }
   rail.append(track);
   row.append(title, ends, rail);
   return { row, title, ends, rail, track };
 }
 
+function showTraitValue(track, value) {
+  track.style.setProperty('--trait-progress', `${value / TRAIT_MAX * 100}%`);
+  Array.from(track.children).forEach((tick, step) => {
+    tick.classList.toggle('is-filled', step <= value);
+    tick.classList.toggle('is-selected', step === value);
+  });
+}
+
 const traitInputs = PROFILE_TRAITS.map((trait, index) => {
-  const { row, title, ends, rail } = traitRow(trait, 'label');
+  const { row, title, ends, rail, track } = traitRow(trait, 'label');
   row.classList.add('resume-section');
   title.classList.add('resume-prompt');
   const range = el('input', 'trait-range');
@@ -94,7 +106,7 @@ const traitInputs = PROFILE_TRAITS.map((trait, index) => {
   range.setAttribute('aria-describedby', ends.id);
   rail.append(range);
   $('trait-fields').append(row);
-  return range;
+  return { range, track };
 });
 
 function drawStrokes(ctx, strokes, size, ox = 0, oy = 0) {
@@ -296,7 +308,7 @@ let editorVersion = '';
 function hasAvatar() { return Boolean(state.avatarPhoto || state.strokes.length); }
 function currentDraft() {
   const draft = { profileVersion: CARD_VERSION, group: $('group-input').value, strokes: state.strokes, avatarPhoto: state.avatarPhoto, baseUpdatedAt: editorVersion };
-  draft.traits = traitInputs.map(input => input.valueAsNumber);
+  draft.traits = traitInputs.map(({ range }) => range.valueAsNumber);
   for (const field of FIELDS) draft[field.key] = $(field.id).value.trim();
   return draft;
 }
@@ -318,7 +330,11 @@ function updateForm() {
     if (counter) counter.textContent = count + '/' + field.max;
     input.setCustomValidity(count > field.max ? field.max + '자 이내로 줄여 주세요.' : '');
   }
-  traitInputs.forEach((input, index) => input.setAttribute('aria-valuetext', traitValueText(PROFILE_TRAITS[index], input.valueAsNumber)));
+  traitInputs.forEach(({ range, track }, index) => {
+    const value = range.valueAsNumber;
+    range.setAttribute('aria-valuetext', traitValueText(PROFILE_TRAITS[index], value));
+    showTraitValue(track, value);
+  });
   keep(KEY, currentDraft());
   syncOnboarding();
 }
@@ -332,7 +348,7 @@ function openEditor() {
   $('group-input').value = isGroup(group) ? group : '';
   const savedTraits = hasProfileTraits(draft.traits) ? draft.traits : state.mine?.traits;
   const traits = hasProfileTraits(savedTraits) ? savedTraits : [];
-  traitInputs.forEach((input, index) => { input.value = traits[index] ?? TRAIT_MAX / 2; });
+  traitInputs.forEach(({ range }, index) => { range.value = traits[index] ?? TRAIT_MAX / 2; });
   state.strokes = structuredClone(draft.strokes || []);
   state.avatarPhoto = draft.avatarPhoto || '';
   $('form-error').hidden = true;
@@ -416,11 +432,7 @@ function makeProfileFront(card) {
     const value = values?.[index];
     rail.setAttribute('role', 'img');
     rail.setAttribute('aria-label', value === undefined ? '미입력' : traitValueText(trait, value));
-    if (value !== undefined) {
-      const marker = el('span', 'trait-marker');
-      marker.style.setProperty('--trait-position', `${value / TRAIT_MAX * 100}%`);
-      track.append(marker);
-    }
+    if (value !== undefined) showTraitValue(track, value);
     list.append(row);
   });
   traits.append(list);

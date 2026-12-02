@@ -33,23 +33,24 @@
   border-color: #51413635;
 }
 
-#hc-root #editor .group-field {
-  margin: 0 0 10px;
-  grid-template-columns: 90px minmax(0, 1fr);
-  border: 1px solid #e8cdb7;
-  border-radius: 9px;
-  overflow: hidden;
-  background: #fff6ec;
-}
+#hc-root #editor .resume-info > .resume-row { flex: 1 0 auto; }
 
 #hc-root #editor .group-field select {
+  width: 100%;
   min-width: 0;
   min-height: 44px;
-  padding: 6px 9px;
+  padding: 4px 8px;
   border: 0;
+  border-radius: 0;
   background: transparent;
-  color: inherit;
-  font: inherit;
+  color: #303030;
+  font: 400 16px/1.4 var(--font-body);
+}
+
+#hc-root #editor .group-field select:hover { background: #fff8f1; }
+#hc-root #editor .group-field select:focus-visible {
+  outline: 2px solid #eaa277;
+  outline-offset: -2px;
 }
 
 #hc-root #editor .resume-prompt,

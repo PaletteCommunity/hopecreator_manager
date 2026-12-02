@@ -63,29 +63,33 @@
   width: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0;
+  padding: 5px;
   overflow: hidden;
-  border: 1px solid #d5b98e;
+  border: 1px solid #cb8754;
   border-radius: 18px;
-  background: #fffaed;
+  background: linear-gradient(135deg, #ffefc8, #f4b17c 24%, #ffe5b5 53%, #f1ae7c 83%, #ffebc4);
   color: #253e34;
-  box-shadow: 0 3px 12px #20202025;
+  box-shadow: 0 3px 0 #885030, 0 8px 20px #20202035;
   cursor: pointer;
 }
 #hc-root #profile-card.profile-sheet::before,
 #hc-root #profile-card.profile-sheet::after { content: none; }
 #hc-root #profile-card .card-face {
-  padding: clamp(12px, 4vw, 20px);
-  background: linear-gradient(155deg, #f6e6c8 0, #fff8e7 33%, #fffdf5 70%);
+  padding: clamp(10px, 3.5vw, 17px);
+  overflow: hidden;
+  border: 1px solid #fff5df;
+  border-radius: 12px;
+  background: linear-gradient(155deg, #ffedce, #fff9e9 46%, #fffaf0);
 }
 #hc-root #profile-card .card-face[hidden] { display: none; }
 #hc-root #profile-card .face-heading { margin: 0 0 11px; }
 #hc-root #profile-card .card-front > .face-heading {
   position: relative;
-  padding: 10px 14px 10px 21px;
-  border: 1px solid #eac096;
+  padding: 9px 35px 10px 20px;
+  border: 1px solid #e8b27f;
+  border-bottom: 2px solid #dea36f;
   border-radius: 11px;
-  background: linear-gradient(135deg, #ffdfbf, #fff2db);
+  background: linear-gradient(125deg, #fff4da, #ffe1b8 73%, #ffd5a7);
 }
 #hc-root #profile-card .card-front > .face-heading::before {
   position: absolute;
@@ -93,6 +97,18 @@
   width: 4px;
   border-radius: 99px;
   background: #e7834f;
+  content: '';
+}
+#hc-root #profile-card .card-front > .face-heading::after {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border: 1px solid #c76d40;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #fff4be, #ed8849);
   content: '';
 }
 #hc-root #profile-card .face-name {
@@ -111,15 +127,36 @@
 }
 #hc-root #profile-card .face-job:empty { display: none; }
 #hc-root #profile-card .face-scene {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   aspect-ratio: 1.96;
-  border: 4px solid #fffff4;
-  border-radius: 10px;
+  border: 3px solid #fffaf0;
+  border-radius: 9px;
   background: #b9edf4 url('./assets/report-island.svg') center 43% / 100% auto no-repeat;
-  box-shadow: 0 1px 0 1px #d8c29b;
+  outline: 1px solid #c69867;
   overflow: hidden;
+}
+#hc-root #profile-card .face-scene::before,
+#hc-root #profile-card .face-scene::after {
+  position: absolute;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 0 solid #fffdf2;
+  pointer-events: none;
+  content: '';
+}
+#hc-root #profile-card .face-scene::before {
+  inset: 7px auto auto 7px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 3px;
+}
+#hc-root #profile-card .face-scene::after {
+  inset: auto 7px 7px auto;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 3px;
 }
 #hc-root #profile-card .face-scene > .mate-portrait {
   display: block;
@@ -140,14 +177,15 @@
   object-fit: contain;
 }
 
-#hc-root .face-traits {
+#hc-root #profile-card .face-traits {
   min-width: 0;
+  margin-top: 11px;
   padding: 8px 12px 11px;
-  border: 1px solid #ecd1ad;
+  border: 1px solid #e3b78e;
+  border-bottom: 2px solid #dfaf86;
   border-radius: 13px;
-  background: linear-gradient(145deg, #fffaf0 8%, #fff0dc 100%);
+  background: linear-gradient(150deg, #fff7e8, #ffe9ce);
 }
-#hc-root .face-traits { margin-top: 13px; }
 #hc-root .trait-state {
   margin: 0 0 5px;
   text-align: right;
@@ -175,32 +213,47 @@
   overflow-wrap: anywhere;
 }
 #hc-root .trait-ends > :last-child { text-align: right; }
-#hc-root .trait-rail { position: relative; height: 17px; }
+#hc-root .trait-rail { position: relative; height: 20px; }
 #hc-root .resume-traits .trait-rail { height: 31px; }
 #hc-root .trait-track {
+  --trait-active: #e87737;
+  --trait-inactive: #e8dacc;
   position: absolute;
   inset-inline: 9px;
   top: 50%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 9px;
+  height: 6px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: linear-gradient(90deg, #f7ddbc, #f7cda7 50%, #efa77d);
+  background: var(--trait-inactive);
+}
+#hc-root .trait-track::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--trait-progress, 0%);
+  border-radius: inherit;
+  background: var(--trait-active);
+  content: '';
 }
 #hc-root .trait-tick {
-  flex: 0 0 5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ffffffd9;
-}
-#hc-root .trait-marker {
   position: absolute;
   top: 50%;
-  left: var(--trait-position);
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: 13px;
+  height: 13px;
+  border: 4px solid var(--trait-inactive);
+  border-radius: 50%;
+  background: #fff7eb;
+}
+#hc-root .trait-tick.is-filled {
+  border-color: var(--trait-active);
+  background: #fff0ca;
+}
+#hc-root .trait-tick.is-selected {
+  width: 18px;
+  height: 18px;
+  border-width: 5px;
+  border-color: #b94d21;
 }
 #hc-root #editor .resume-traits .trait-list { gap: 0; }
 #hc-root #editor .resume-traits .resume-prompt {
@@ -209,14 +262,6 @@
 }
 #hc-root #editor .resume-traits :is(.trait-ends,.trait-rail) { margin-inline: 8px; }
 #hc-root #editor .resume-traits .trait-ends { margin-top: 5px; color: #6d594a; }
-#hc-root .trait-marker {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #fffdf5;
-  border-radius: 50%;
-  background: #e1743a;
-  box-shadow: 0 0 0 1px #ad572e, 0 2px 4px #75472c3d;
-}
 #hc-root #editor input.trait-range {
   position: absolute;
   inset: 0;
@@ -241,20 +286,17 @@
   box-sizing: border-box;
   width: 18px;
   height: 18px;
-  border: 2px solid #fffdf5;
-  border-radius: 50%;
-  background: #e1743a;
-  box-shadow: 0 0 0 1px #ad572e, 0 2px 4px #75472c3d;
+  border: 0;
+  background: transparent;
 }
 #hc-root input.trait-range::-moz-range-track { height: 18px; background: transparent; }
+#hc-root input.trait-range::-moz-range-progress { background: transparent; }
 #hc-root input.trait-range::-moz-range-thumb {
   box-sizing: border-box;
   width: 18px;
   height: 18px;
-  border: 2px solid #fffdf5;
-  border-radius: 50%;
-  background: #e1743a;
-  box-shadow: 0 0 0 1px #ad572e, 0 2px 4px #75472c3d;
+  border: 0;
+  background: transparent;
 }
 
 #hc-root #profile-card .card-back {
@@ -263,7 +305,7 @@
 }
 #hc-root #profile-card .back-head {
   padding: 15px clamp(12px, 4vw, 20px) 13px;
-  background: linear-gradient(155deg, #ffead7, #fff5eb);
+  background: linear-gradient(145deg, #ffebcf, #ffd9b8 74%, #fff1df);
 }
 #hc-root #profile-card .back-identity {
   display: grid;
@@ -281,9 +323,9 @@
   box-sizing: border-box;
   margin: 0;
   padding: 5px;
-  border: 0;
+  border: 2px solid #fff4df;
   border-radius: 50%;
-  background: #ffdec0;
+  background: radial-gradient(circle at 37% 32%, #fff0ce, #ffc795);
   box-shadow: none;
 }
 #hc-root #profile-card .back-identity > .mate-portrait > img {
