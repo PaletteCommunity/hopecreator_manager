@@ -12,11 +12,11 @@ export const QUESTIONS = Object.freeze({
   bucketList: '2027년 진로와 관련해 꼭 이루고 싶은 버킷리스트가 있다면?',
 });
 const PROFILE_TITLES = {
-  dopamine: '남들에게 영업하고 싶은 요즘 나의 최대 도파민',
-  attempts: '요즘 가장 몰입해서 배우고 있는 것',
-  experience: '2026년 나를 가장 성장하게 해준 경험',
-  bucketList: '2027년 진로와 관련해 꼭 이루고 싶은 버킷리스트',
-  concern: '진로와 관련해서 남들과 함께 나누고 싶은 고민',
+  dopamine: '요즘 나의 도파민',
+  attempts: '요즘의 몰입',
+  experience: '2026년의 성장 경험',
+  bucketList: '2027년 진로 버킷리스트',
+  concern: '함께 나누고 싶은 진로 고민',
 };
 export const LEGACY_LABELS = Object.freeze({
   dopamine: '요즘 나의 도파민', experience: '나를 소개하는 에피소드',

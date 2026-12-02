@@ -1,4 +1,4 @@
-import { createProfileImages } from './profile-image.js?v=card-copy-1';
+import { createProfileImages } from './profile-image.js?v=card-screen-1';
 
 async function pngBlob(canvas) {
   if (typeof canvas.toBlob === 'function') {
@@ -13,7 +13,7 @@ async function pngBlob(canvas) {
 
 const FACE_LABELS = { front: '앞면', back: '뒷면' };
 
-export function createImageSaver(dialog, renderOptions, toast) {
+export function createImageSaver(dialog, toast) {
   const preview = dialog.querySelector('#image-save-preview');
   const buttons = Array.from(dialog.querySelectorAll('[data-image-face]'));
   const downloads = Array.from(dialog.querySelectorAll('[data-download-face]'));
@@ -66,13 +66,13 @@ export function createImageSaver(dialog, renderOptions, toast) {
     }
   });
 
-  return async function showImages(card, button, shouldOpen) {
+  return async function showImages(card, cardNode, button, shouldOpen) {
     if (preparing || dialog.open) return;
     preparing = true;
     button.disabled = true;
     button.textContent = '이미지 준비 중';
     try {
-      const { front, back } = await createProfileImages(card, renderOptions);
+      const { front, back } = await createProfileImages(cardNode);
       const pngs = await Promise.all([pngBlob(front), pngBlob(back)]);
       if (!shouldOpen()) return;
 

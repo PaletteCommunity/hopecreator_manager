@@ -2,12 +2,12 @@ import * as islandApi from './api-client.js?v=card-faces-1';
 import { subscribeLive, liveConnected } from './live-client.js?v=career-2027-1';
 import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
-import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_TRAITS, TRAIT_MAX, profileSections, profileTraitValues } from './profile-contract.js?v=card-copy-1';
+import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_TRAITS, TRAIT_MAX, profileSections, profileTraitValues } from './profile-contract.js?v=card-screen-1';
 import { createPhotoCropper } from './photo-crop.js';
 import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=eyes-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js?v=card-copy-1';
+import { createImageSaver } from './image-save.js?v=card-screen-1';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
 import { createOnboarding } from './onboarding.js?v=unlocked-avatar-1';
@@ -432,10 +432,16 @@ function makeProfileBack(card) {
   const back = el('section', 'card-face card-back');
   back.id = 'profile-back';
   back.setAttribute('aria-label', '카드 뒷면');
-  const header = el('header', 'face-heading');
-  header.append(el('h2', 'face-name', card.name));
+  const header = el('header', 'back-head');
+  const identity = el('div', 'back-identity');
+  const caption = el('div', 'back-caption');
+  caption.append(el('h2', 'face-name', card.name), el('p', 'face-job', card.jobInterest || ''));
+  identity.append(caption, portrait(card, drawProfileStrokes));
+  header.append(identity);
   const body = el('div', 'card-body');
-  for (const section of profileSections(card)) profileBlock(body, section.kind, section.label, section.value);
+  for (const { kind, label, value } of profileSections(card)) {
+    profileBlock(kind === 'dopamine' ? header : body, kind, label, value);
+  }
   back.append(header, body);
   return back;
 }
@@ -488,12 +494,12 @@ function openProfile(card) {
 }
 function closeProfile() { if ($('profile-dialog').open) $('profile-dialog').close(); stopReactions(); }
 const imageSaveDialog = $('image-save-dialog');
-const showImageSaver = imageSaveDialog && createImageSaver(imageSaveDialog, { drawStrokes: drawProfileStrokes }, toast);
+const showImageSaver = imageSaveDialog && createImageSaver(imageSaveDialog, toast);
 function saveImage() {
   const card = state.current;
   if (!own(card)) return;
   if (!showImageSaver) return toast('페이지를 새로고침한 뒤 다시 시도해 주세요.');
-  return showImageSaver(card, $('save-image'), () => state.current === card && $('profile-dialog').open);
+  return showImageSaver(card, $('profile-card'), $('save-image'), () => state.current === card && $('profile-dialog').open);
 }
 
 let reactionTimer = null, reactionCursor = 'latest', reactionBusy = false, reactionGeneration = 0;

@@ -40,9 +40,18 @@
   border: 1px solid #e2c3a9;
   border-radius: 999px;
   background: #fff7eb;
-  font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  color: #a6532f;
 }
 #hc-root #profile-turn:hover { background: #ffe9d7; }
+#hc-root #profile-turn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 #hc-root :is(#profile-turn, .trait-range, .image-save-tabs button):focus-visible {
   outline: 2px solid #28695b;
   outline-offset: 2px;
@@ -114,8 +123,9 @@
 }
 #hc-root #profile-card .face-scene > .mate-portrait {
   display: block;
-  width: 58%;
+  width: auto;
   height: 100%;
+  aspect-ratio: 1;
   margin: 0;
   border: 0;
   border-radius: 0;
@@ -247,31 +257,103 @@
   box-shadow: 0 0 0 1px #ad572e, 0 2px 4px #75472c3d;
 }
 
-#hc-root #profile-card .card-back > .face-heading {
-  padding: 11px 14px 12px;
-  border-radius: 11px;
-  background: linear-gradient(140deg, #eef1d8, #b9e1d6);
+#hc-root #profile-card .card-back {
+  padding: 0;
+  background: #fffdfa;
 }
-#hc-root #profile-card .card-body { display: grid; margin: 0; gap: 0; }
-#hc-root #profile-card .story-block { min-width: 0; margin: 0; padding: 10px 0; }
-#hc-root #profile-card .story-block + .story-block { border-bottom: 1px solid #ecdfc6; }
-#hc-root #profile-card .story-block:last-child { border-bottom: 0; }
+#hc-root #profile-card .back-head {
+  padding: 15px clamp(12px, 4vw, 20px) 13px;
+  background: linear-gradient(155deg, #ffead7, #fff5eb);
+}
+#hc-root #profile-card .back-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(76px, 22vw, 104px);
+  align-items: center;
+  gap: 12px;
+}
+#hc-root #profile-card .back-caption { min-width: 0; padding: 3px 0; }
+#hc-root #profile-card .back-caption .face-name { color: #302925; }
+#hc-root #profile-card .back-identity > .mate-portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffdec0;
+  box-shadow: none;
+}
+#hc-root #profile-card .back-identity > .mate-portrait > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+#hc-root #profile-card .card-body {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 11px clamp(12px, 4vw, 20px) 14px;
+}
+#hc-root #profile-card .story-block {
+  --story-heading: #984a31;
+  --story-mark: #d47857;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 10px;
+}
 #hc-root #profile-card .story-block.dopamine {
-  margin: 1px 0 3px;
-  padding: 9px 11px;
-  border-radius: 8px;
-  background: #f7dfbf;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 10px;
+  margin-top: 10px;
+  background: #ffdfbe;
+}
+#hc-root #profile-card .story-block.dopamine .story-label { margin: 0; padding: 0; }
+#hc-root #profile-card .story-block.dopamine .story-label::before { content: none; }
+#hc-root #profile-card .story-block.dopamine .story-text { flex: 1 1 110px; min-width: 0; padding: 0; }
+#hc-root #profile-card .story-block.current {
+  --story-heading: #8b451f;
+  --story-mark: #e17945;
+  background: #fff0e3;
+}
+#hc-root #profile-card .story-block.bucket {
+  --story-heading: #665182;
+  --story-mark: #a38bbd;
+}
+#hc-root #profile-card .story-block.concern {
+  --story-heading: #3b645a;
+  --story-mark: #6b9e8f;
+  background: #e9f4ef;
 }
 #hc-root #profile-card .story-label {
+  position: relative;
   margin: 0 0 4px;
-  color: #88523c;
-  font: 800 14px/1.38 var(--font-display);
+  padding-left: 10px;
+  color: var(--story-heading);
+  font: 800 15px/1.3 var(--font-display);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+#hc-root #profile-card .story-label::before {
+  position: absolute;
+  top: .29em;
+  left: 0;
+  width: 3px;
+  height: 9px;
+  border-radius: 99px;
+  background: var(--story-mark);
+  content: '';
+}
 #hc-root #profile-card .story-text {
   margin: 0;
-  color: #28372e;
+  padding-left: 10px;
+  color: #302925;
   font: 700 15px/1.4 HCAnswerRound, HCProfileBody, var(--font-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
