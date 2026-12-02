@@ -33,34 +33,16 @@
 #hc-root #close-profile { justify-self: end; }
 #hc-root #profile-turn {
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 2px;
-  width: 51px;
-  min-height: 46px;
-  padding: 2px;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
   border: 1px solid #e2c3a9;
   border-radius: 999px;
   background: #fff7eb;
-  color: #9e532e;
+  font: 22px/1 "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 #hc-root #profile-turn:hover { background: #ffe9d7; }
-#hc-root #profile-turn svg {
-  display: block;
-  width: 27px;
-  height: 23px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#hc-root #profile-turn .turn-rear { stroke: #c78054; }
-#hc-root #profile-turn[data-side="back"] svg { transform: scaleX(-1); }
-#hc-root #profile-turn .turn-dots { display: flex; align-items: center; gap: 3px; }
-#hc-root #profile-turn .turn-dots i { width: 4px; height: 4px; border-radius: 999px; background: #d7b59c; }
-#hc-root #profile-turn[data-side="front"] .turn-dots i:first-child,
-#hc-root #profile-turn[data-side="back"] .turn-dots i:last-child { width: 10px; background: #dd763c; }
 #hc-root :is(#profile-turn, .trait-range, .image-save-tabs button):focus-visible {
   outline: 2px solid #28695b;
   outline-offset: 2px;

@@ -453,7 +453,6 @@ function setProfileFace(back, animate = false) {
   $('profile-back').hidden = !back;
   const turn = $('profile-turn');
   turn.setAttribute('aria-label', back ? '앞면 보기' : '뒷면 보기');
-  turn.dataset.side = back ? 'back' : 'front';
   $('profile-viewport').setAttribute('aria-label', back ? '카드 뒷면' : '카드 앞면');
   $('profile-viewport').scrollTop = 0;
   if (animate) {
