@@ -31,6 +31,17 @@ CREATE TABLE IF NOT EXISTS reactions (
 );
 CREATE INDEX IF NOT EXISTS reactions_card_cursor ON reactions(card_id, id);
 CREATE INDEX IF NOT EXISTS reactions_actor ON reactions(actor_id);
+CREATE TABLE IF NOT EXISTS concern_votes (
+  card_id TEXT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  actor_id TEXT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  PRIMARY KEY(card_id, actor_id),
+  CHECK(card_id <> actor_id)
+);
+CREATE INDEX IF NOT EXISTS concern_votes_actor ON concern_votes(actor_id);
+CREATE TRIGGER IF NOT EXISTS concern_votes_reset_on_edit AFTER UPDATE OF data ON cards
+WHEN json_extract(OLD.data, '$.concern') IS NOT json_extract(NEW.data, '$.concern') BEGIN
+  DELETE FROM concern_votes WHERE card_id = NEW.id;
+END;
 CREATE TABLE IF NOT EXISTS admin_sessions (
   token_hash TEXT PRIMARY KEY,
   csrf TEXT NOT NULL,

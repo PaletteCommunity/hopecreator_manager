@@ -1,7 +1,9 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://hope-creator-island.echoi0130.workers.dev wss://hope-creator-island.echoi0130.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#e39a54"><title>Hope Creator · Smilemates</title><link rel="stylesheet" href="./studio/style.css"><link rel="stylesheet" href="./studio/island.css"><link rel="stylesheet" href="./studio/fonts.css"><link rel="stylesheet" href="./studio/world.css"><link rel="stylesheet" href="./studio/profile-card.css?v=plain-card-1"><link rel="stylesheet" href="./studio/editor.css"><link rel="stylesheet" href="./studio/card-board.css?v=portrait-board-1"><link rel="stylesheet" href="./studio/arrival-guide.css?v=footer-1"><link rel="stylesheet" href="./studio/site-footer.css?v=footer-tone-1"><link rel="stylesheet" href="./studio/concern-board.css?v=concern-board-4"></head><body><div id="hc-root"><div id="island-screen">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://hope-creator-island.echoi0130.workers.dev wss://hope-creator-island.echoi0130.workers.dev; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#e39a54"><title>Hope Creator · Smilemates</title><link rel="stylesheet" href="./studio/style.css"><link rel="stylesheet" href="./studio/island.css"><link rel="stylesheet" href="./studio/fonts.css"><link rel="stylesheet" href="./studio/world.css"><link rel="stylesheet" href="./studio/profile-card.css?v=plain-card-1"><link rel="stylesheet" href="./studio/editor.css"><link rel="stylesheet" href="./studio/card-board.css?v=portrait-board-1"><link rel="stylesheet" href="./studio/arrival-guide.css?v=footer-1"><link rel="stylesheet" href="./studio/site-footer.css?v=footer-tone-1"><link rel="stylesheet" href="./studio/concern-board.css?v=concern-board-4"><link rel="stylesheet" href="./studio/renewal.css?v=career-2027-1"></head><body><div id="hc-root"><div id="island-screen">
 <nav class="island-controls" aria-label="보기 방식"><div class="view-switch"><button type="button" id="world-view" class="selected" aria-pressed="true" aria-label="섬 보기" title="섬 보기"><svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg></button><button type="button" id="grid-view" aria-pressed="false" aria-label="카드 모아보기" title="카드 모아보기"><svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 2-2 13 2-2 15-2 1"/><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M7 16h5M7 18h3"/><circle cx="9.5" cy="11" r="2.5"/></svg></button><button type="button" id="concern-view" aria-pressed="false" aria-controls="concern-board" aria-label="요즘 고민 모아보기" title="요즘 고민 모아보기"><svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 13a5 5 0 0 0-5-8h-5a5 5 0 0 0-5 5c0 1.9.9 3.2 2.2 4.1L5.5 19l5.2-3.5h3.8a5 5 0 0 0 5-2.5Z"/><path d="M9 10h.01m3 0h.01m3 0h.01"/></svg></button></div><div class="utility-controls"><button id="motion-toggle" class="utility-button" aria-label="움직임 멈추기" title="움직임 멈추기">Ⅱ</button><button id="qr-open" class="utility-button" aria-label="휴대폰 접속 QR" title="휴대폰 접속 QR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM19 15h2v6h-6v-2h4z"/></svg></button></div></nav>
 <main><div class="world" id="world" tabindex="0" role="region" aria-label="스마일메이츠 섬"><div class="island-stage" id="island-stage"><img class="island-landscape" src="./studio/assets/island.svg" alt=""><div id="avatars" class="avatars"></div></div></div>
 <section id="card-board" aria-label="카드 모아보기" hidden>
+  <div class="card-group-tools"><button type="button" id="my-group-view" class="button" aria-pressed="false" aria-controls="card-grid">우리 조 보기</button></div>
+  <p id="card-group-empty" class="card-group-empty" role="status" hidden></p>
   <div id="card-grid">
     <div class="card-board-track" role="group" tabindex="0" aria-label="자기소개 카드 위쪽 줄"></div>
     <div class="card-board-track" role="group" tabindex="0" aria-label="자기소개 카드 아래쪽 줄"></div>
@@ -41,38 +43,70 @@
   <p class="footer-notice">※ 본 문서는 (주)스마일게이트의 자산으로 저작권은 스마일게이트에 있으며, 임의로 복사되거나 배포 될 수 없습니다.</p>
   <p class="footer-notice" lang="en">※ This document is the Smilegate Group rights to the assets of the Smilegate, and can not be arbitrarily copied or distributed.</p>
 </footer>
-<dialog id="editor" class="editor-dialog"><div class="dialog-header"><h2>자기소개 카드</h2><button class="icon-button close-editor" aria-label="카드 만들기 닫기">×</button></div><form id="profile-form" class="resume-sheet">
+<dialog id="editor" class="editor-dialog"><div class="dialog-header"><h2>자기소개 카드</h2><button type="button" class="icon-button close-editor" aria-label="카드 만들기 닫기">×</button></div><form id="profile-form" class="resume-sheet">
 <div class="resume-top">
-  <button id="character-preview" class="resume-photo" type="button" aria-label="필수 항목 작성 후 나의 캐릭터 그리기">
+  <button id="character-preview" class="resume-photo" type="button" aria-label="필수 항목 작성 후 캐릭터 만들기">
     <span id="preview-art" aria-hidden="true"></span>
-    <span id="photo-lock" class="photo-lock"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="14" rx="4"/><path d="M11 14v-4a5 5 0 0 1 10 0v4"/><path d="M16 20v3"/></svg><span class="sr-only">필수 항목 작성 후 열림</span></span>
-    <span class="photo-edit" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m5 15 10-10a2.1 2.1 0 0 1 3 3L8 18l-5 2zM13.5 6.5l3 3M5 15l3 3"/></svg></span>
+    <span id="photo-lock" class="photo-lock"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="14" width="18" height="14" rx="4"/><path d="M11 14v-4a5 5 0 0 1 10 0v4"/><path d="M16 20v3"/></svg></span>
+    <span class="photo-edit" aria-hidden="true">✎</span>
   </button>
   <div class="resume-info">
     <label class="resume-row"><span>이름</span><input name="name" id="name-input" maxlength="12" placeholder="눌러서 입력" required autocomplete="nickname"></label>
     <label class="resume-row"><span>나의 관심 직무</span><input name="jobInterest" id="jobInterest-input" maxlength="30" placeholder="눌러서 입력" required></label>
-    <div class="resume-dopamine"><label for="dopamine-input"><span>요즘 나의 가장 큰 도파민은?</span> <span class="field-count" data-count-for="dopamine-input">0/20</span></label><textarea name="dopamine" id="dopamine-input" maxlength="20" rows="2" placeholder="눌러서 입력" required></textarea></div>
+    <label class="resume-row group-field"><span>내 조</span><select id="group-input" name="group" required></select></label>
+    <div class="resume-dopamine"><label class="resume-prompt" for="dopamine-input"><span>남들에게 영업하고 싶은 요즘 나의 최대 도파민은?</span><span class="field-count" data-count-for="dopamine-input">0/20</span></label>
+  <textarea name="dopamine" id="dopamine-input" maxlength="20" rows="2" placeholder="눌러서 입력" required></textarea></div>
   </div>
 </div>
 <section class="resume-section">
-  <h3>나를 가장 잘 보여주는 스마일메이츠는?</h3>
-  <div class="resume-mate-row"><span>나와 닮은 메이츠</span><button type="button" class="mate-select-button" id="choose-mate" aria-haspopup="dialog">메이츠 선택 <span aria-hidden="true">＋</span></button></div>
-  <label class="resume-prompt" for="experience-input"><span>이 메이츠의 가치를 잘 보여주는 나의 경험은?</span> <span class="field-count" data-count-for="experience-input">0/80</span></label>
+  <label class="resume-prompt" for="attempts-input"><span>요즘 가장 몰입해서 배우고 있는 것은?</span><span class="field-count" data-count-for="attempts-input">0/60</span></label>
+  <textarea name="attempts" id="attempts-input" maxlength="60" rows="2" placeholder="눌러서 입력" required></textarea>
+</section>
+<section class="resume-section">
+  <label class="resume-prompt" for="experience-input"><span>2026년 나를 가장 성장하게 해준 경험은?</span><span class="field-count" data-count-for="experience-input">0/80</span></label>
   <textarea name="experience" id="experience-input" maxlength="80" rows="2" placeholder="눌러서 입력" required></textarea>
 </section>
 <section class="resume-section">
-  <h3>앞으로 되고 싶은 스마일메이츠는?</h3>
-  <div class="resume-mate-row"><span>되고 싶은 메이츠</span><button type="button" class="mate-select-button" id="choose-aspiration" aria-haspopup="dialog">메이츠 선택 <span aria-hidden="true">＋</span></button></div>
-  <label class="resume-prompt" for="attempts-input"><span class="prompt-copy">관련해서 최근에 하고 있는 시도가 있다면 적어주세요.<span class="prompt-subtext">아직 없다면 앞으로 해보고 싶은 일을 적어주어도 좋아요.</span></span><span class="field-count" data-count-for="attempts-input">0/40</span></label>
-  <textarea name="attempts" id="attempts-input" maxlength="40" rows="2" placeholder="눌러서 입력" required></textarea>
-</section>
-<section class="resume-section">
-  <h3><label for="concern-input">진로에 대한 요즘의 고민</label><span class="field-count" data-count-for="concern-input">0/60</span></h3>
+  <label class="resume-prompt" for="concern-input"><span>진로와 관련해서 남들과 함께 나누고 싶은 고민이 있다면?</span><span class="field-count" data-count-for="concern-input">0/60</span></label>
   <textarea name="concern" id="concern-input" maxlength="60" rows="2" placeholder="눌러서 입력" required></textarea>
 </section>
+<section class="resume-section">
+  <label class="resume-prompt" for="bucketList-input"><span>2027년 꼭 이루고 싶은 버킷리스트가 있다면?</span><span class="field-count" data-count-for="bucketList-input">0/60</span></label>
+  <textarea name="bucketList" id="bucketList-input" maxlength="60" rows="2" placeholder="눌러서 입력" required></textarea>
+</section>
 <div class="form-end"><p id="form-error" role="alert" class="form-error" hidden></p><button type="submit" class="button primary full" id="submit-profile">저장</button></div></form></dialog>
-<dialog id="mate-dialog" class="editor-dialog mate-dialog"><div class="dialog-header"><h2 id="mate-picker-title">메이츠 선택</h2><button type="button" class="icon-button" id="mate-close" aria-label="메이츠 선택 닫기">×</button></div><div class="mate-picker-body"><div id="mate-options" class="mate-options"></div></div></dialog>
-<dialog id="character-dialog" class="editor-dialog character-dialog"><div class="dialog-header"><h2 aria-label="캐릭터 그리기"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 14 8-11a2 2 0 0 1 3 3L10 16M4 20c5 1 7-1 7-4a3 3 0 0 0-6 0c0 2-1 3-2 4zM13 10l3 3"/></svg></h2><button type="button" class="icon-button" id="character-close" aria-label="캐릭터 편집 닫기">×</button></div><div class="character-body"><div class="drawing-layout"><aside class="drawing-reference"><div id="reference-mate" aria-label="참고 메이츠"></div></aside><details id="drawing-details" open><summary><span>직접 그리기</span><span aria-hidden="true">✎</span></summary><div class="drawing-tools"><div id="pen-colors" class="pen-colors"></div><button type="button" id="thin-pen" class="tool selected" aria-pressed="true">가는 펜</button><button type="button" id="thick-pen" class="tool" aria-pressed="false">굵은 펜</button></div><div class="canvas-wrap"><canvas id="drawing" width="600" height="600" aria-label="캐릭터 그림판"></canvas><span class="canvas-hint" id="canvas-hint"></span></div><div class="drawing-actions"><button type="button" id="undo-drawing" class="text-button">되돌리기</button><button type="button" id="clear-drawing" class="text-button">모두 지우기</button></div></details></div><button type="button" id="character-done" class="button primary full">완료</button></div></dialog>
+<dialog id="character-mode-dialog" class="editor-dialog character-mode-dialog" aria-labelledby="character-mode-title">
+  <div class="dialog-header"><h2 id="character-mode-title">내 캐릭터 만들기</h2><button type="button" class="icon-button" id="character-mode-close" aria-label="캐릭터 만들기 닫기">×</button></div>
+  <div class="character-choices">
+    <button type="button" id="choose-drawing" class="button primary"><span aria-hidden="true">✎</span>직접 그릴래요</button>
+    <button type="button" id="choose-photo" class="button"><span aria-hidden="true">▧</span>사진으로 올릴래요</button>
+  </div>
+</dialog>
+<dialog id="character-dialog" class="editor-dialog character-dialog" aria-labelledby="drawing-title">
+  <div class="dialog-header"><h2 id="drawing-title">직접 그리기</h2><button type="button" class="icon-button" id="character-close" aria-label="그림판 닫기">×</button></div>
+  <div class="character-body drawing-studio">
+    <div class="drawing-tools"><div id="pen-colors" class="pen-colors" aria-label="펜 색상"></div><div class="drawing-widths"><button type="button" id="thin-pen" class="tool selected" aria-pressed="true">가는 펜</button><button type="button" id="thick-pen" class="tool" aria-pressed="false">굵은 펜</button></div></div>
+    <div class="canvas-wrap"><canvas id="drawing" width="600" height="600" aria-label="캐릭터 그림판"></canvas></div>
+    <div class="drawing-actions"><button type="button" id="undo-drawing" class="text-button">되돌리기</button><button type="button" id="clear-drawing" class="text-button">모두 지우기</button></div>
+    <button type="button" id="character-done" class="button primary full">그림 사용하기</button>
+  </div>
+</dialog>
+<dialog id="photo-dialog" class="editor-dialog photo-dialog" aria-labelledby="photo-title">
+  <div class="dialog-header"><h2 id="photo-title">사진으로 만들기</h2><button type="button" class="icon-button" id="crop-close" aria-label="사진 편집 닫기">×</button></div>
+  <div class="photo-workspace">
+    <label class="crop-file" for="crop-file">사진 선택<input id="crop-file" type="file" accept="image/*"></label>
+    <section id="crop-outline" hidden>
+      <p>사진에서 남기고 싶은 부분의 테두리를 그려주세요.</p>
+      <canvas id="crop-canvas" width="520" height="520" aria-label="사진에서 남길 부분의 윤곽을 그리는 영역"></canvas>
+      <div class="crop-actions"><button class="button" type="button" id="crop-retry">다시 그리기</button><button class="button primary" type="button" id="crop-review" disabled>결과 확인</button></div>
+    </section>
+    <section id="crop-result" hidden>
+      <img id="crop-preview" width="192" height="192" alt="사진을 오려 만든 캐릭터">
+      <div class="crop-actions"><button class="button" type="button" id="crop-back">윤곽 다시 보기</button><button class="button primary" type="button" id="crop-done">이 사진 사용하기</button></div>
+    </section>
+    <p id="crop-error" class="form-error" role="alert" hidden></p>
+  </div>
+</dialog>
 <dialog id="profile-dialog" class="profile-dialog" aria-label="자기소개 카드">
   <div class="profile-controls"><span id="profile-kind" class="preview-label"></span><button class="icon-button" id="close-profile" type="button" aria-label="소개 카드 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div id="profile-viewport" class="profile-viewport" tabindex="0" aria-label="카드 내용"><article id="profile-card" class="profile-card profile-sheet"></article></div>
@@ -96,7 +130,7 @@
 </dialog>
 <dialog id="qr-dialog" class="qr-dialog"><button id="qr-close" class="icon-button" aria-label="QR 닫기">×</button><img src="./studio/assets/join-qr.svg" alt="휴대폰 접속 QR"><a href="./">휴대폰 접속</a></dialog>
 <aside id="onboarding-tip" class="onboarding-tip" hidden><p role="status"></p><button type="button" aria-label="튜토리얼 닫기">×</button></aside>
-<div id="toast" class="toast" role="status" aria-live="polite" hidden></div></div><script type="module" src="./studio/app.js?v=concern-board-4"></script></body></html>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div></div><script type="module" src="./studio/app.js?v=career-2027-1"></script></body></html>
 
 
 

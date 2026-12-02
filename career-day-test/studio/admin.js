@@ -1,15 +1,15 @@
 import { API_BASE } from './server-config.js';
-import { MATES } from './data.js';
-import { MATE_ASSETS } from './mate-assets.js';
-import { subscribeLive, liveConnected } from './live-client.js';
+import { GROUPS, CARD_VERSION, QUESTIONS, LEGACY_LABELS, profileSections, isGroup } from './profile-contract.js';
+import { drawFallbackAvatar } from './avatar-art.js';
+import { subscribeLive, liveConnected } from './live-client.js?v=career-2027-1';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = text; return node; };
-let csrf = '', snapshot = null, pending = null, busy = false, refreshing = false, authenticated = false;
+let csrf = '', snapshot = null, pending = null, groupCard = null, busy = false, refreshing = false, authenticated = false;
 function message(id, text = '') { $(id).textContent = text; $(id).hidden = !text; }
 function status(text) { message('admin-status', text); clearTimeout(status.timer); status.timer = setTimeout(() => message('admin-status'), 4500); }
 function showLogin() {
-  authenticated = false; csrf = ''; snapshot = null; pending = null;
+  authenticated = false; csrf = ''; snapshot = null; pending = groupCard = null;
   $('management').hidden = true; $('login-panel').hidden = false; $('admin-cards').replaceChildren(); $('detail-content').replaceChildren(); $('detail-name').textContent = '';
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
 }
@@ -21,33 +21,79 @@ async function request(route, { method = 'GET', data } = {}) {
 }
 function portrait(card) {
   const box = el('div', 'portrait');
-  if (card.strokes?.length) {
+  if (card.avatarPhoto) {
+    const image = el('img'); image.alt = card.name + '의 캐릭터'; image.src = card.avatarPhoto; box.append(image);
+  } else if (card.strokes?.length) {
     const canvas = el('canvas'); canvas.width = canvas.height = 252; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', `${card.name}의 캐릭터`); const ctx = canvas.getContext('2d'); ctx.lineCap = ctx.lineJoin = 'round';
     for (const stroke of card.strokes) { ctx.strokeStyle = ctx.fillStyle = stroke.color; ctx.lineWidth = stroke.width * 252; ctx.beginPath(); const [x, y] = stroke.points[0]; if (stroke.points.length === 1) { ctx.arc(x * 252, y * 252, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); } else { ctx.moveTo(x * 252, y * 252); for (const [px, py] of stroke.points.slice(1)) ctx.lineTo(px * 252, py * 252); ctx.stroke(); } }
     box.append(canvas);
-  } else if (MATE_ASSETS[card.mateId]) {
-    const asset = MATE_ASSETS[card.mateId], ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), image = document.createElementNS(ns, 'image');
-    svg.setAttribute('viewBox', asset.viewBox.join(' ')); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', MATES.find(m => m.id === card.mateId)?.name || '캐릭터');
-    image.setAttribute('href', new URL(asset.file, import.meta.url).href); image.setAttribute('width', asset.width); image.setAttribute('height', asset.height); svg.append(image); box.append(svg);
+  } else {
+    const canvas = el('canvas'); canvas.width = canvas.height = 252;
+    drawFallbackAvatar(canvas.getContext('2d'), card, 252); box.append(canvas);
   }
   return box;
 }
 function details(card) {
   $('detail-name').textContent = card.name; const content = $('detail-content'); content.replaceChildren(portrait(card), el('p', 'job', card.jobInterest));
-  for (const [label, text] of [['나를 보여주는 경험', card.experience], ['앞으로 닮고 싶은 모습', card.attempts], ['진로 고민 · 궁금한 점', card.concern], ['요즘 나의 도파민', card.dopamine]]) { const section = el('section'); section.append(el('h3', '', label), el('p', '', text)); content.append(section); }
+  const labels = card.profileVersion === CARD_VERSION ? QUESTIONS : LEGACY_LABELS;
+  for (const { label, value } of [{ label: labels.dopamine, value: card.dopamine }, ...profileSections(card)]) {
+    const section = el('section'); section.append(el('h3', '', label), el('p', '', value)); content.append(section);
+  }
   $('detail-dialog').showModal();
 }
 function render() {
   $('card-count').textContent = `등록된 캐릭터 ${snapshot.cards.length}개`; $('empty-message').hidden = snapshot.cards.length !== 0; $('delete-all-button').disabled = snapshot.cards.length === 0;
   const fragment = document.createDocumentFragment();
+  const votes = new Map((snapshot.concernVotes || []).map(vote => [vote.cardId, vote.count]));
+  const eligible = snapshot.cards.filter(card => !card.isTest && !card.isDemo && card.concern?.trim());
+  const top = eligible.reduce((max, card) => Math.max(max, votes.get(card.id) || 0), 0);
+  message('concern-leader', top ? '고민 최다 공감 ' + top + '개 · ' + eligible.filter(card => votes.get(card.id) === top).map(card => card.name).join(', ') : '');
   for (const card of snapshot.cards) {
     const tile = el('article', 'admin-card'), actions = el('div', 'card-actions'); const view = el('button', '', '카드 보기'), remove = el('button', 'danger-outline', '삭제'); view.type = remove.type = 'button';
-    view.addEventListener('click', () => details(card)); remove.setAttribute('aria-label', `${card.name} 캐릭터 삭제`); remove.addEventListener('click', () => confirm(card)); actions.append(view, remove);
+    const edit = el('button', '', '조 변경'); edit.type = 'button'; edit.setAttribute('aria-label', card.name + ' 조 변경');
+    edit.addEventListener('click', () => openGroup(card));
+    view.addEventListener('click', () => details(card)); remove.setAttribute('aria-label', `${card.name} 캐릭터 삭제`); remove.addEventListener('click', () => confirm(card)); actions.append(view, edit, remove);
     const updated = new Date(card.updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-    tile.append(portrait(card), el('h2', '', card.name), el('p', 'job', card.jobInterest), el('p', 'updated', `${updated} 수정`), actions); fragment.append(tile);
+    const group = isGroup(card.group) ? card.group + '조' : '조 미지정';
+    tile.append(portrait(card), el('h2', '', card.name), el('p', 'job', card.jobInterest),
+      el('p', 'updated', group + ' · 고민 공감 ' + (votes.get(card.id) || 0) + '개'), el('p', 'updated', `${updated} 수정`), actions);
+    fragment.append(tile);
   }
   $('admin-cards').replaceChildren(fragment); $('last-refresh').textContent = `${new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} 확인`;
 }
+function openGroup(card) {
+  if (!authenticated || busy) return;
+  groupCard = card;
+  $('group-title').textContent = card.name + ' 조 변경';
+  $('admin-group').value = isGroup(card.group) ? card.group : '';
+  message('group-error');
+  $('group-dialog').showModal();
+}
+for (const [value, label] of [['', '조 미지정'], ...Object.keys(GROUPS).map(value => [value, value + '조'])]) {
+  const option = el('option', '', label); option.value = value; $('admin-group').append(option);
+}
+$('group-cancel').addEventListener('click', () => { if (!busy) $('group-dialog').close(); });
+$('group-dialog').addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+$('group-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!groupCard || busy) return;
+  const card = groupCard;
+  busy = true; $('group-save').disabled = $('group-cancel').disabled = true;
+  try {
+    await request('/api/admin/cards/' + encodeURIComponent(card.id), { method: 'PATCH',
+      data: { updatedAt: card.updatedAt, group: $('admin-group').value } });
+    $('group-dialog').close();
+    status('조를 변경했습니다.');
+    await refresh();
+  } catch (error) {
+    if (authenticated && error.status === 409) {
+      $('group-dialog').close();
+      await refresh(); message('management-error', error.message);
+    } else if (authenticated) message('group-error', error.message);
+  } finally {
+    busy = false; $('group-save').disabled = $('group-cancel').disabled = false;
+  }
+});
 async function refresh() {
   if (refreshing || !authenticated) return;
   refreshing = true; $('refresh-button').disabled = true;
@@ -97,6 +143,6 @@ async function initialize() {
   catch (error) { message('login-error', error.message || '서버 연결을 확인해 주세요.'); }
 }
 initialize();
-if (API_BASE && new URL(API_BASE).origin === location.origin) subscribeLive(event => { if (event.kind !== 'reaction' && !document.querySelector('dialog[open]') && !busy) refresh(); });
+if (API_BASE && new URL(API_BASE).origin === location.origin) subscribeLive(event => { if (['ready', 'cards'].includes(event.kind) && !document.querySelector('dialog[open]') && !busy) refresh(); });
 setInterval(() => { if (!liveConnected() && !document.hidden && !document.querySelector('dialog[open]') && !busy) refresh(); }, 30000);
 window.addEventListener('focus', () => { if (!document.querySelector('dialog[open]') && !busy) refresh(); });

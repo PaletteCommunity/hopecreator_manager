@@ -5,7 +5,7 @@ export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
     const participantPreview = env.HC_DEPLOYMENT_CHECK === 'true';
-    if (participantPreview && ['/api/cards', '/api/reactions', '/api/live'].includes(url.pathname)) {
+    if (participantPreview && ['/api/cards', '/api/reactions', '/api/concerns/votes', '/api/live'].includes(url.pathname)) {
       return Response.json({ error: '행사용 공유 기능을 준비하고 있습니다.' }, {
         status: 503,
         headers: { 'Cache-Control': 'no-store' },

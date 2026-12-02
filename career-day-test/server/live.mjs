@@ -12,7 +12,7 @@ export class IslandLive {
       if (text.length > 262144) return new Response(null, { status: 413 });
       let event;
       try { event = JSON.parse(text); } catch { return new Response(null, { status: 400 }); }
-      if (!['cards', 'reaction'].includes(event.kind)) return new Response(null, { status: 400 });
+      if (!['cards', 'reaction', 'concerns'].includes(event.kind)) return new Response(null, { status: 400 });
       for (const socket of this.ctx.getWebSockets()) {
         try { socket.send(text); } catch { try { socket.close(1011, 'Reconnect'); } catch {} }
       }

@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#ff6b23">
   <title>Hope Creator · 관리자</title>
   <link rel="stylesheet" href="../studio/fonts.css">
-  <link rel="stylesheet" href="../studio/admin.css">
+  <link rel="stylesheet" href="../studio/admin.css?v=career-2027-1">
 </head>
 <body>
 <div id="hc-admin">
@@ -27,6 +27,7 @@
       <div class="management-heading"><div><h1 id="management-title">캐릭터 관리</h1><p id="card-count">등록된 캐릭터 0개</p></div><div class="toolbar"><button id="refresh-button" type="button">새로고침</button><button id="logout-button" type="button">로그아웃</button></div></div>
       <div class="list-actions"><p id="last-refresh" class="muted" aria-live="polite"></p><button id="delete-all-button" class="danger-outline" type="button">전체 삭제</button></div>
       <p id="management-error" class="error" role="alert" hidden></p>
+      <p id="concern-leader" class="muted" hidden></p>
       <p id="empty-message" class="empty-message" hidden>등록된 캐릭터가 없습니다.</p>
       <div id="admin-cards" class="admin-cards"></div>
     </section>
@@ -40,9 +41,18 @@
       <div class="dialog-actions"><button id="cancel-delete" type="button">취소</button><button id="confirm-delete" class="danger" type="submit">삭제</button></div>
     </form>
   </dialog>
+  <dialog id="group-dialog" aria-labelledby="group-title">
+    <form id="group-form">
+      <h2 id="group-title">조 변경</h2>
+      <label for="admin-group">조</label>
+      <select id="admin-group" name="group"></select>
+      <p id="group-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="group-cancel" type="button">취소</button><button id="group-save" class="primary" type="submit">저장</button></div>
+    </form>
+  </dialog>
   <dialog id="detail-dialog" aria-labelledby="detail-name"><div class="detail-heading"><h2 id="detail-name"></h2><button id="close-detail" aria-label="카드 닫기" type="button">닫기</button></div><div id="detail-content"></div></dialog>
   <p id="admin-status" class="status" role="status" aria-live="polite" hidden></p>
 </div>
-<script type="module" src="../studio/admin.js"></script>
+<script type="module" src="../studio/admin.js?v=career-2027-1"></script>
 </body>
 </html>

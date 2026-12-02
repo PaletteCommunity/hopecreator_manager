@@ -1,4 +1,4 @@
-import { createProfileImage } from './profile-image.js?v=career-copy-1';
+import { createProfileImage } from './profile-image.js?v=career-2027-1';
 
 async function pngBlob(canvas) {
   if (typeof canvas.toBlob === 'function') {

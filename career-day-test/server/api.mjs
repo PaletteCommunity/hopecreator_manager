@@ -1,6 +1,6 @@
+import { CARD_VERSION, isGroup, parseProfile } from '../studio/profile-contract.js';
+
 const encoder = new TextEncoder();
-const LIMITS = { name: 12, jobInterest: 30, dopamine: 20, experience: 80, attempts: 40, concern: 60 };
-const MATES = new Set(['flame', 'wiz', 'vini', 'dutti', 'mini', 'inou', 'intoo', 'cloody', 'mmuni', 'inno']);
 const TYPES = new Set(['empathy', 'cool', 'cheer', 'curious']);
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const COOKIE = 'hc_admin';
@@ -16,6 +16,10 @@ const first = (db, sql, ...args) => stmt(db, sql, ...args).first();
 const rows = async (db, sql, ...args) => (await stmt(db, sql, ...args).all()).results;
 const changes = result => Number(result.meta?.changes || 0);
 const publicCard = row => row ? { ...JSON.parse(row.data), id: row.id, createdAt: row.created_at, updatedAt: row.updated_at } : null;
+function reactionActor(id, data) {
+  const { name, strokes } = JSON.parse(data);
+  return { id, name, strokes };
+}
 async function announce(context, event) {
   if (!context.publish) return;
   const task = context.publish(event).catch(() => console.error('Live notification delivery failed'));
@@ -47,25 +51,6 @@ async function body(request) {
   while (true) { const part = await reader.read(); if (part.done) break; length += part.value.length; if (length > 262144) { await reader.cancel(); fail(413, '입력 데이터가 너무 큽니다.'); } chunks.push(part.value); }
   const bytes = new Uint8Array(length); let offset = 0; for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
   try { const value = JSON.parse(new TextDecoder().decode(bytes)); if (!value || Array.isArray(value) || typeof value !== 'object') throw Error(); return value; } catch { fail(400, '입력 내용을 확인해 주세요.'); }
-}
-function parseCard(payload) {
-  const card = {};
-  for (const [key, max] of Object.entries(LIMITS)) {
-    if (typeof payload[key] !== 'string') fail(400, '모든 칸을 채워 주세요.');
-    const value = payload[key].normalize('NFC').trim();
-    if (!value || Array.from(value).length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/u.test(value)) fail(400, '입력 글자 수와 내용을 확인해 주세요.');
-    card[key] = value;
-  }
-  if (!MATES.has(payload.mateId) || !MATES.has(payload.aspirationMateId)) fail(400, '두 메이츠를 선택해 주세요.');
-  card.mateId = payload.mateId; card.aspirationMateId = payload.aspirationMateId;
-  if (!Array.isArray(payload.strokes) || payload.strokes.length > 100) fail(400, '그림 데이터를 확인해 주세요.');
-  let count = 0;
-  card.strokes = payload.strokes.map(s => {
-    if (!s || !/^#[0-9a-f]{6}$/i.test(s.color) || !Number.isFinite(s.width) || s.width < .002 || s.width > .1 || !Array.isArray(s.points) || !s.points.length) fail(400, '그림 데이터를 확인해 주세요.');
-    count += s.points.length; if (count > 6000) fail(400, '그림이 너무 복잡합니다.');
-    return { color: s.color, width: s.width, points: s.points.map(p => { if (!Array.isArray(p) || p.length !== 2 || p.some(n => !Number.isFinite(n) || n < 0 || n > 1)) fail(400, '그림 데이터를 확인해 주세요.'); return [...p]; }) };
-  });
-  return card;
 }
 async function owner(request) {
   const token = request.headers.get('authorization')?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];
@@ -120,10 +105,25 @@ async function api(request, env, url, context) {
     if (method !== 'GET') csrf(request, current);
     if (route === '/api/admin/logout' && method === 'POST') { await stmt(db, 'DELETE FROM admin_sessions WHERE token_hash = ?', current.token_hash).run(); return json({ ok: true }, 200, { 'Set-Cookie': cookie('', url, 0) }); }
     if (route === '/api/admin/cards' && method === 'GET') {
-      const snapshot = await db.batch([stmt(db, 'SELECT revision, generation FROM island_state WHERE id = 1'), stmt(db, 'SELECT id, data, created_at, updated_at FROM cards ORDER BY created_at DESC')]);
-      return json({ ...snapshot[0].results[0], cards: snapshot[1].results.map(publicCard) });
+      const snapshot = await db.batch([
+        stmt(db, 'SELECT revision, generation FROM island_state WHERE id = 1'),
+        stmt(db, 'SELECT id, data, created_at, updated_at FROM cards ORDER BY created_at DESC'),
+        stmt(db, 'SELECT card_id AS cardId, COUNT(*) AS count FROM concern_votes GROUP BY card_id'),
+      ]);
+      return json({ ...snapshot[0].results[0], cards: snapshot[1].results.map(publicCard), concernVotes: snapshot[2].results });
     }
     const cardMatch = route.match(/^\/api\/admin\/cards\/([a-zA-Z0-9-]{1,80})$/);
+    if (cardMatch && method === 'PATCH') {
+      const input = await body(request);
+      if (input.group !== '' && !isGroup(input.group)) fail(400, 'A~J 중에서 조를 선택해 주세요.');
+      const version = Date.parse(input.updatedAt);
+      if (!Number.isFinite(version) || typeof input.updatedAt !== 'string') fail(400, '카드 정보를 다시 확인해 주세요.');
+      const now = new Date(Math.max(Date.now(), version + 1)).toISOString();
+      const result = await stmt(db, "UPDATE cards SET data = json_set(data, '$.group', ?), updated_at = ? WHERE id = ? AND updated_at = ?", input.group, now, cardMatch[1], input.updatedAt).run();
+      if (!changes(result)) fail(409, '카드가 변경됐습니다. 새 목록에서 조를 다시 변경해 주세요.');
+      await announce(context, { kind: 'cards' });
+      return json({ group: input.group, updatedAt: now });
+    }
     if (cardMatch && method === 'DELETE') {
       const input = await body(request);
       const result = await stmt(db, 'DELETE FROM cards WHERE id = ? AND updated_at = ?', cardMatch[1], String(input.updatedAt || '')).run();
@@ -162,20 +162,57 @@ async function api(request, env, url, context) {
     }
     if (method === 'POST') {
       await rate(db, `save:${ownerHash}`, 30, 60000);
-      const fields = parseCard(await body(request)), generation = Number(request.headers.get('x-hc-generation'));
+      const input = await body(request), generation = Number(request.headers.get('x-hc-generation'));
+      let fields;
+      try { fields = parseProfile(input); } catch (error) { fail(400, error.message); }
+      const modern = fields.profileVersion === CARD_VERSION;
       if (!Number.isSafeInteger(generation) || generation < 1) fail(409, '섬을 새로고침한 뒤 다시 저장해 주세요.');
       const expected = request.headers.get('x-hc-card') || '';
       if (expected && !/^[a-zA-Z0-9-]{1,80}$/.test(expected)) fail(400, '카드 정보를 확인해 주세요.');
-      const now = new Date().toISOString();
+      const base = typeof input.baseUpdatedAt === 'string' && Number.isFinite(Date.parse(input.baseUpdatedAt)) ? input.baseUpdatedAt : '';
+      if (modern && expected && !base) fail(409, '카드를 다시 열고 저장해 주세요. 초안은 기기에 남아 있습니다.');
+      const now = new Date(Math.max(Date.now(), (Date.parse(base) || 0) + 1)).toISOString();
       const result = await stmt(db, `INSERT INTO cards(id, owner_hash, data, created_at, updated_at)
         SELECT ?, ?, ?, ?, ? WHERE EXISTS(SELECT 1 FROM island_state WHERE id = 1 AND generation = ?)
         AND (? = '' OR EXISTS(SELECT 1 FROM cards WHERE id = ? AND owner_hash = ?))
         AND (EXISTS(SELECT 1 FROM cards WHERE owner_hash = ?) OR (SELECT COUNT(*) FROM cards) < 500)
-        ON CONFLICT(owner_hash) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`,
-        crypto.randomUUID(), ownerHash, JSON.stringify(fields), now, now, generation, expected, expected, ownerHash, ownerHash).run();
+        ON CONFLICT(owner_hash) DO UPDATE SET
+          data = CASE WHEN ? THEN excluded.data ELSE json_patch(cards.data, excluded.data) END,
+          updated_at = excluded.updated_at
+        WHERE CASE WHEN ? THEN ? <> '' AND cards.updated_at = ?
+          ELSE COALESCE(json_extract(cards.data, '$.profileVersion'), 1) <> 2 END`,
+        crypto.randomUUID(), ownerHash, JSON.stringify(fields), now, now, generation, expected, expected, ownerHash, ownerHash,
+        Number(modern), Number(modern), expected, base).run();
       if (!changes(result)) fail(409, '섬의 카드 상태가 변경됐습니다. 새로고침 후 다시 저장해 주세요. 초안은 기기에 남아 있습니다.');
       await announce(context, { kind: 'cards' });
       return json({ card: publicCard(await first(db, 'SELECT * FROM cards WHERE owner_hash = ?', ownerHash)) });
+    }
+  }
+  if (route === '/api/concerns/votes') {
+    const ownerHash = await owner(request);
+    if (method === 'GET') {
+      const votes = await rows(db, `SELECT v.card_id AS cardId, COUNT(*) AS count,
+        MAX(CASE WHEN c.owner_hash = ? THEN 1 ELSE 0 END) AS active
+        FROM concern_votes v JOIN cards c ON c.id = v.actor_id GROUP BY v.card_id`, ownerHash);
+      return json({ votes });
+    }
+    if (method === 'POST') {
+      const input = await body(request);
+      if (typeof input.cardId !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(input.cardId) || typeof input.active !== 'boolean') fail(400, '공감할 쪽지를 확인해 주세요.');
+      await rate(db, `concern:${ownerHash}`, 20, 10000);
+      const actor = await first(db, 'SELECT id FROM cards WHERE owner_hash = ?', ownerHash);
+      if (!actor) fail(403, '내 카드를 먼저 저장해 주세요.');
+      if (actor.id === input.cardId) fail(400, '내 쪽지에는 공감할 수 없어요.');
+      const target = await first(db, "SELECT id FROM cards WHERE id = ? AND length(trim(json_extract(data, '$.concern'))) > 0", input.cardId);
+      if (!target) fail(404, '지워진 쪽지입니다.');
+      const write = input.active
+        ? stmt(db, `INSERT OR IGNORE INTO concern_votes(card_id, actor_id) SELECT ?, ?
+            WHERE EXISTS(SELECT 1 FROM cards WHERE id = ?) AND EXISTS(SELECT 1 FROM cards WHERE id = ?)`, target.id, actor.id, target.id, actor.id)
+        : stmt(db, 'DELETE FROM concern_votes WHERE card_id = ? AND actor_id = ?', target.id, actor.id);
+      if (changes(await write.run())) await announce(context, { kind: 'concerns' });
+      const vote = await first(db, `SELECT ? AS cardId, COUNT(*) AS count, COALESCE(MAX(actor_id = ?), 0) AS active
+        FROM concern_votes WHERE card_id = ?`, target.id, actor.id, target.id);
+      return json({ vote });
     }
   }
   if (route === '/api/reactions') {
@@ -189,7 +226,7 @@ async function api(request, env, url, context) {
       const cursor = Number(after); if (!Number.isSafeInteger(cursor) || cursor < 0) fail(400, '반응 정보를 확인해 주세요.');
       const events = await rows(db, `SELECT r.id, r.type, r.created_at, c.id AS actor_id, c.data FROM reactions r JOIN cards c ON c.id = r.actor_id
         WHERE r.card_id = ? AND r.id > ? AND r.created_at >= ? ORDER BY r.id LIMIT 100`, id, cursor, Date.now() - 60000);
-      return json({ events: events.map(row => ({ id: row.id, type: row.type, actor: { ...JSON.parse(row.data), id: row.actor_id } })), cursor: events.length === 100 ? events.at(-1).id : Math.max(cursor, latest, events.at(-1)?.id || 0) });
+      return json({ events: events.map(row => ({ id: row.id, type: row.type, actor: reactionActor(row.actor_id, row.data) })), cursor: events.length === 100 ? events.at(-1).id : Math.max(cursor, latest, events.at(-1)?.id || 0) });
     }
     if (method === 'POST') {
       const input = await body(request); if (!TYPES.has(input.type) || typeof input.cardId !== 'string') fail(400, '반응을 확인해 주세요.');
@@ -198,8 +235,7 @@ async function api(request, env, url, context) {
       const result = await stmt(db, `INSERT INTO reactions(card_id, actor_id, type, created_at)
         SELECT ?, ?, ?, ? WHERE EXISTS(SELECT 1 FROM cards WHERE id = ?) AND EXISTS(SELECT 1 FROM cards WHERE id = ?)`, input.cardId, actor.id, input.type, Date.now(), input.cardId, actor.id).run();
       if (!changes(result)) fail(404, '삭제된 카드입니다.');
-      const actorCard = JSON.parse(actor.data);
-      await announce(context, { kind: 'reaction', cardId: input.cardId, event: { id: Number(result.meta.last_row_id), type: input.type, actor: { id: actor.id, name: actorCard.name, mateId: actorCard.mateId, strokes: actorCard.strokes } } });
+      await announce(context, { kind: 'reaction', cardId: input.cardId, event: { id: Number(result.meta.last_row_id), type: input.type, actor: reactionActor(actor.id, actor.data) } });
       // Events are transient; keep at most one hour of reactions.
       const cleanup = db.batch([stmt(db, 'DELETE FROM reactions WHERE created_at < ?', Date.now() - 3600000), stmt(db, 'DELETE FROM rate_limits WHERE expires_at <= ?', Date.now())]);
       if (context.waitUntil) context.waitUntil(cleanup); else await cleanup;

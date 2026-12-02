@@ -18,7 +18,7 @@ function connect() {
   });
   current.addEventListener('message', message => {
     if (socket !== current || message.data === 'pong') return;
-    try { const event = JSON.parse(message.data); if (['ready', 'cards', 'reaction'].includes(event.kind)) emit(event); } catch {}
+    try { const event = JSON.parse(message.data); if (['ready', 'cards', 'reaction', 'concerns'].includes(event.kind)) emit(event); } catch {}
   });
   current.addEventListener('error', () => current.close());
   current.addEventListener('close', () => {

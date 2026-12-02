@@ -67,7 +67,8 @@ function createTrack(track, direction) {
   }
 
   function beginDrag(event) {
-    if (!cycle || !event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) return;
+    if (!cycle && (event.pointerType === 'touch' || track.scrollWidth <= track.clientWidth + 2)) return;
     ignoreClick = false;
     gesture = {
       pointerId: event.pointerId,
@@ -79,7 +80,7 @@ function createTrack(track, direction) {
   }
 
   function drag(event) {
-    if (!cycle || gesture?.pointerId !== event.pointerId) return;
+    if (gesture?.pointerId !== event.pointerId) return;
     if (!gesture.dragging) {
       const distance = Math.abs(event.clientX - gesture.startX);
       if (distance < DRAG_THRESHOLD || distance <= Math.abs(event.clientY - gesture.startY)) return;
@@ -87,7 +88,9 @@ function createTrack(track, direction) {
       ignoreClick = true;
       track.setPointerCapture(event.pointerId);
     }
-    shiftBy(gesture.lastX - event.clientX);
+    const delta = gesture.lastX - event.clientX;
+    if (cycle) shiftBy(delta);
+    else track.scrollLeft += delta;
     gesture.lastX = event.clientX;
   }
 
@@ -148,6 +151,7 @@ export function createCardBoard(board) {
   let paused = reducedMotion.matches;
   let frame = 0;
   let lastTime = 0;
+  let groupMode = false;
 
   function updatePlay() {
     const label = paused ? '카드 자동 재생' : '카드 일시 정지';
@@ -157,7 +161,9 @@ export function createCardBoard(board) {
   }
 
   function layout() {
-    if (!board.hidden) controls.hidden = !tracks.map(track => track.layout()).includes(true);
+    if (board.hidden) return;
+    if (groupMode) { controls.hidden = true; return; }
+    controls.hidden = !tracks.map(track => track.layout()).includes(true);
   }
 
   function animate(now) {
@@ -180,7 +186,10 @@ export function createCardBoard(board) {
   updatePlay();
 
   return {
-    replace(tiles) {
+    replace(tiles, showGroup = false) {
+      if (groupMode !== showGroup) for (const row of rows) row.scrollLeft = 0;
+      groupMode = showGroup;
+      board.classList.toggle('group-mode', groupMode);
       tracks.forEach((track, index) => track.replace(tiles.filter((_, position) => position % tracks.length === index)));
       layout();
     },
