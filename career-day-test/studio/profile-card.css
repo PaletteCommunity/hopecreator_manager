@@ -63,13 +63,13 @@
   width: 100%;
   min-height: 0;
   margin: 0;
-  padding: 5px;
+  padding: 4px;
   overflow: hidden;
-  border: 1px solid #cb8754;
+  border: 1px solid #d4ad89;
   border-radius: 18px;
-  background: linear-gradient(135deg, #ffefc8, #f4b17c 24%, #ffe5b5 53%, #f1ae7c 83%, #ffebc4);
+  background: #f2d6b9;
   color: #253e34;
-  box-shadow: 0 3px 0 #885030, 0 8px 20px #20202035;
+  box-shadow: 0 4px 12px #3c2b2526;
   cursor: pointer;
 }
 #hc-root #profile-card.profile-sheet::before,
@@ -77,38 +77,23 @@
 #hc-root #profile-card .card-face {
   padding: clamp(10px, 3.5vw, 17px);
   overflow: hidden;
-  border: 1px solid #fff5df;
-  border-radius: 12px;
-  background: linear-gradient(155deg, #ffedce, #fff9e9 46%, #fffaf0);
+  border-radius: 13px;
+  background: #fff9ef;
 }
 #hc-root #profile-card .card-face[hidden] { display: none; }
 #hc-root #profile-card .face-heading { margin: 0 0 11px; }
 #hc-root #profile-card .card-front > .face-heading {
   position: relative;
-  padding: 9px 35px 10px 20px;
-  border: 1px solid #e8b27f;
-  border-bottom: 2px solid #dea36f;
-  border-radius: 11px;
-  background: linear-gradient(125deg, #fff4da, #ffe1b8 73%, #ffd5a7);
+  padding: 9px 12px 10px 18px;
+  border-radius: 10px;
+  background: #f8e9d7;
 }
 #hc-root #profile-card .card-front > .face-heading::before {
   position: absolute;
   inset: 8px auto 8px 7px;
-  width: 4px;
+  width: 3px;
   border-radius: 99px;
-  background: #e7834f;
-  content: '';
-}
-#hc-root #profile-card .card-front > .face-heading::after {
-  position: absolute;
-  top: 16px;
-  right: 14px;
-  width: 12px;
-  height: 12px;
-  transform: rotate(45deg);
-  border: 1px solid #c76d40;
-  border-radius: 3px;
-  background: linear-gradient(135deg, #fff4be, #ed8849);
+  background: #d99a73;
   content: '';
 }
 #hc-root #profile-card .face-name {
@@ -127,36 +112,15 @@
 }
 #hc-root #profile-card .face-job:empty { display: none; }
 #hc-root #profile-card .face-scene {
-  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   aspect-ratio: 1.96;
-  border: 3px solid #fffaf0;
-  border-radius: 9px;
+  border: 2px solid #fffdf6;
+  border-radius: 10px;
   background: #b9edf4 url('./assets/report-island.svg') center 43% / 100% auto no-repeat;
-  outline: 1px solid #c69867;
+  outline: 1px solid #dfc6ad;
   overflow: hidden;
-}
-#hc-root #profile-card .face-scene::before,
-#hc-root #profile-card .face-scene::after {
-  position: absolute;
-  z-index: 1;
-  width: 14px;
-  height: 14px;
-  border: 0 solid #fffdf2;
-  pointer-events: none;
-  content: '';
-}
-#hc-root #profile-card .face-scene::before {
-  inset: 7px auto auto 7px;
-  border-width: 2px 0 0 2px;
-  border-top-left-radius: 3px;
-}
-#hc-root #profile-card .face-scene::after {
-  inset: auto 7px 7px auto;
-  border-width: 0 2px 2px 0;
-  border-bottom-right-radius: 3px;
 }
 #hc-root #profile-card .face-scene > .mate-portrait {
   display: block;
@@ -181,10 +145,8 @@
   min-width: 0;
   margin-top: 11px;
   padding: 8px 12px 11px;
-  border: 1px solid #e3b78e;
-  border-bottom: 2px solid #dfaf86;
-  border-radius: 13px;
-  background: linear-gradient(150deg, #fff7e8, #ffe9ce);
+  border-radius: 11px;
+  background: #f8eee1;
 }
 #hc-root .trait-state {
   margin: 0 0 5px;
@@ -193,7 +155,6 @@
   color: #735847;
 }
 #hc-root #editor .resume-traits { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
-#hc-root #editor .resume-traits + .resume-section { margin-top: 14px; }
 #hc-root .trait-list { display: grid; gap: 8px 17px; }
 #hc-root .trait-row { min-width: 0; }
 #hc-root .trait-title {
@@ -305,7 +266,7 @@
 }
 #hc-root #profile-card .back-head {
   padding: 15px clamp(12px, 4vw, 20px) 13px;
-  background: linear-gradient(145deg, #ffebcf, #ffd9b8 74%, #fff1df);
+  background: #faeddf;
 }
 #hc-root #profile-card .back-identity {
   display: grid;
@@ -323,9 +284,9 @@
   box-sizing: border-box;
   margin: 0;
   padding: 5px;
-  border: 2px solid #fff4df;
+  border: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 37% 32%, #fff0ce, #ffc795);
+  background: #f5dbc0;
   box-shadow: none;
 }
 #hc-root #profile-card .back-identity > .mate-portrait > img {
@@ -354,7 +315,7 @@
   align-items: baseline;
   gap: 3px 10px;
   margin-top: 10px;
-  background: #ffdfbe;
+  background: #f8e2cb;
 }
 #hc-root #profile-card .story-block.dopamine .story-label { margin: 0; padding: 0; }
 #hc-root #profile-card .story-block.dopamine .story-label::before { content: none; }
