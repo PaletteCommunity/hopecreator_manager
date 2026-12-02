@@ -177,7 +177,11 @@ async function api(request, env, url, context) {
         AND (? = '' OR EXISTS(SELECT 1 FROM cards WHERE id = ? AND owner_hash = ?))
         AND (EXISTS(SELECT 1 FROM cards WHERE owner_hash = ?) OR (SELECT COUNT(*) FROM cards) < 500)
         ON CONFLICT(owner_hash) DO UPDATE SET
-          data = CASE WHEN ? THEN excluded.data ELSE json_patch(cards.data, excluded.data) END,
+          data = CASE
+            WHEN NOT ? THEN json_patch(cards.data, excluded.data)
+            WHEN json_type(excluded.data, '$.traits') IS NULL AND json_type(cards.data, '$.traits') = 'array'
+              THEN json_set(excluded.data, '$.traits', json_extract(cards.data, '$.traits'))
+            ELSE excluded.data END,
           updated_at = excluded.updated_at
         WHERE CASE WHEN ? THEN ? <> '' AND cards.updated_at = ?
           ELSE COALESCE(json_extract(cards.data, '$.profileVersion'), 1) <> 2 END`,

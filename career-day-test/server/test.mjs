@@ -63,9 +63,19 @@ try {
   check((await save(a, { ...modern, group: 'Z' }, 1, idA)).status === 400, 'participant group has to be A through J');
   check((await save(a, { ...modern, strokes: [], avatarPhoto: 'data:image/svg+xml;base64,AAAA' }, 1, idA)).status === 400, 'photo avatar accepts only the cropped PNG');
   check((await save(a, { ...modern, strokes: [] }, 1, idA)).status === 400, 'a new card needs a drawing or a photo');
-  result = await save(a, modern, 1, idA);
+  for (const traits of [[0, 2, 4], [0, 2, 4, 2, 1], [0, '2', 4, 2], [0, 2, 5, 2], null]) {
+    check((await save(a, { ...modern, traits }, 1, idA)).status === 400, 'trait values must be four integers on the slider');
+  }
+  const traits = [0, 2, 4, 1];
+  result = await save(a, { ...modern, traits }, 1, idA);
   check(result.status === 200 && result.body.card.group === 'A' && result.body.card.bucketList === modern.bucketList &&
     !('mateId' in result.body.card), 'legacy card can be renewed with a group and five answers');
+  check(JSON.stringify(result.body.card.traits) === JSON.stringify(traits), 'saved trait values are returned to the owner');
+  const observer = await request('/api/cards', { actor: b });
+  check(JSON.stringify(observer.body.cards.find(c => c.id === idA).traits) === JSON.stringify(traits), 'another device receives the four slider values');
+  check(observer.body.mine.traits === undefined, 'older profiles do not acquire unsaved trait values');
+  result = await save(a, { ...modern, baseUpdatedAt: result.body.card.updatedAt }, 1, idA);
+  check(result.status === 200 && JSON.stringify(result.body.card.traits) === JSON.stringify(traits), 'saving from a cached v2 editor keeps the slider values');
   const renewed = result.body.card;
   const adminGroup = `/api/admin/cards/${idA}`;
   check((await request(adminGroup, { method: 'PATCH', actor: a, headers: { Origin: app.url }, data: { group: 'J', updatedAt: renewed.updatedAt } })).status === 401, 'participants cannot use the admin group editor');
@@ -75,6 +85,7 @@ try {
   check((await save(a, fixture, 1, idA)).status === 409, 'a cached old editor cannot strip the new fields');
   result = await request('/api/cards', { actor: a });
   check(result.body.mine.group === 'J' && result.body.mine.concern === modern.concern, 'group change preserves the card and is shared');
+  check(JSON.stringify(result.body.mine.traits) === JSON.stringify(traits), 'an admin group change preserves slider values');
   const votePath = '/api/concerns/votes';
   const changeVote = (actor, cardId, active) => request(votePath, { method: 'POST', actor, data: { cardId, active } });
   check((await request(votePath)).status === 401, 'concern vote list needs a participant token');

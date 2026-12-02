@@ -1,4 +1,4 @@
-import { createProfileImage } from './profile-image.js?v=postcard-spacing-1';
+import { createProfileImages } from './profile-image.js?v=card-faces-1';
 
 async function pngBlob(canvas) {
   if (typeof canvas.toBlob === 'function') {
@@ -11,43 +11,54 @@ async function pngBlob(canvas) {
   return new Blob([bytes], { type: 'image/png' });
 }
 
+const FACE_LABELS = { front: '앞면', back: '뒷면' };
+
 export function createImageSaver(dialog, renderOptions, toast) {
   const preview = dialog.querySelector('#image-save-preview');
-  const download = dialog.querySelector('#image-save-download');
+  const buttons = Array.from(dialog.querySelectorAll('[data-image-face]'));
+  const downloads = Array.from(dialog.querySelectorAll('[data-download-face]'));
   const share = dialog.querySelector('#image-save-share');
   const status = dialog.querySelector('#image-save-status');
-  let url = '';
-  let file = null;
+  const urls = new Map();
+  let files = [];
   let preparing = false;
   let generation = 0;
 
-  function releaseImage() {
-    const previousUrl = url;
-    url = '';
-    file = null;
-    preview.removeAttribute('src');
-    download.removeAttribute('href');
-    if (previousUrl) setTimeout(() => URL.revokeObjectURL(previousUrl), 60000);
+  function selectFace(face) {
+    if (!urls.has(face)) return;
+    preview.src = urls.get(face);
+    preview.alt = '카드 ' + FACE_LABELS[face] + ' 이미지';
+    preview.parentElement.scrollTop = 0;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.imageFace === face)));
   }
 
+  function releaseImages() {
+    for (const url of urls.values()) setTimeout(() => URL.revokeObjectURL(url), 60000);
+    urls.clear();
+    files = [];
+    preview.removeAttribute('src');
+    for (const download of downloads) download.removeAttribute('href');
+  }
+
+  for (const button of buttons) button.addEventListener('click', () => selectFace(button.dataset.imageFace));
   dialog.querySelector('#image-save-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
-    releaseImage();
+    releaseImages();
     status.textContent = '';
     generation++;
   });
 
   share.addEventListener('click', () => {
-    if (!file) return;
+    if (!files.length) return;
     status.textContent = '';
     const attempt = generation;
     const fallback = () => {
       if (!dialog.open || attempt !== generation) return;
-      status.textContent = '공유 메뉴를 열지 못했습니다. PNG 다운로드를 이용해 주세요.';
+      status.textContent = '공유 메뉴를 열지 못했습니다. 앞면과 뒷면 PNG를 각각 저장해 주세요.';
     };
     try {
-      // The PNG already exists, so this call runs in the user's tap event.
-      const result = navigator.share({ files: [file] });
+      // Both files already exist when the share menu opens from the tap.
+      const result = navigator.share({ files });
       if (!result) fallback();
       else result.catch(error => { if (error.name !== 'AbortError') fallback(); });
     } catch {
@@ -55,34 +66,38 @@ export function createImageSaver(dialog, renderOptions, toast) {
     }
   });
 
-  return async function showImage(card, button, shouldOpen) {
+  return async function showImages(card, button, shouldOpen) {
     if (preparing || dialog.open) return;
     preparing = true;
     button.disabled = true;
     button.textContent = '이미지 준비 중';
     try {
-      const canvas = await createProfileImage(card, renderOptions);
-      const png = await pngBlob(canvas);
+      const { front, back } = await createProfileImages(card, renderOptions);
+      const pngs = await Promise.all([pngBlob(front), pngBlob(back)]);
       if (!shouldOpen()) return;
 
       const name = card.name.replace(/[^\p{L}\p{N}_ -]/gu, '').trim();
-      const filename = name ? `HC_${name}_자기소개카드.png` : 'HC_자기소개카드.png';
-      url = URL.createObjectURL(png);
-      preview.src = url;
-      download.href = url;
-      download.download = filename;
+      const prefix = name ? `HC_${name}_자기소개카드` : 'HC_자기소개카드';
+      downloads.forEach((download, index) => {
+        const face = download.dataset.downloadFace;
+        const url = URL.createObjectURL(pngs[index]);
+        urls.set(face, url);
+        download.href = url;
+        download.download = `${prefix}_${FACE_LABELS[face]}.png`;
+      });
+      selectFace('front');
       share.hidden = true;
       try {
         if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-          file = new File([png], filename, { type: 'image/png' });
-          share.hidden = !navigator.canShare({ files: [file] });
+          files = downloads.map((download, index) => new File([pngs[index]], download.download, { type: 'image/png' }));
+          share.hidden = !navigator.canShare({ files });
         }
       } catch {
-        file = null;
+        files = [];
       }
       dialog.showModal();
     } catch {
-      releaseImage();
+      releaseImages();
       if (shouldOpen()) toast('카드 이미지를 만들지 못했습니다. 다시 시도해 주세요.');
     } finally {
       preparing = false;

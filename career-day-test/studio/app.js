@@ -1,13 +1,13 @@
-import * as islandApi from './api-client.js?v=career-2027-1';
+import * as islandApi from './api-client.js?v=card-faces-1';
 import { subscribeLive, liveConnected } from './live-client.js?v=career-2027-1';
 import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
-import { CARD_VERSION, GROUPS, isGroup, QUESTIONS, LEGACY_LABELS, profileSections } from './profile-contract.js?v=concern-last-1';
+import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_TRAITS, TRAIT_MAX, profileSections } from './profile-contract.js?v=card-faces-1';
 import { createPhotoCropper } from './photo-crop.js';
 import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=eyes-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js?v=postcard-spacing-1';
+import { createImageSaver } from './image-save.js?v=card-faces-1';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
 import { createOnboarding } from './onboarding.js?v=unlocked-avatar-1';
@@ -58,6 +58,45 @@ function finishBrowseTip() {
   browseTipPending = false;
   onboarding.dismiss();
 }
+function traitValueText(trait, value) {
+  if (value === TRAIT_MAX / 2) return '가운데';
+  const side = value < TRAIT_MAX / 2 ? trait.left : trait.right;
+  return value === 0 || value === TRAIT_MAX ? side : side + ' 쪽';
+}
+
+function traitRow(trait, titleTag) {
+  const row = el('div', 'trait-row');
+  const title = el(titleTag, 'trait-title', trait.title);
+  const ends = el('div', 'trait-ends');
+  ends.append(el('span', '', trait.left), el('span', '', trait.right));
+  const rail = el('div', 'trait-rail');
+  const track = el('div', 'trait-track');
+  track.setAttribute('aria-hidden', 'true');
+  for (let tick = 0; tick <= TRAIT_MAX; tick++) track.append(el('span', 'trait-tick'));
+  rail.append(track);
+  row.append(title, ends, rail);
+  return { row, title, ends, rail, track };
+}
+
+const traitInputs = PROFILE_TRAITS.map((trait, index) => {
+  const { row, title, ends, rail } = traitRow(trait, 'label');
+  row.classList.add('resume-section');
+  title.classList.add('resume-prompt');
+  const range = el('input', 'trait-range');
+  range.id = 'trait-range-' + index;
+  range.type = 'range';
+  range.min = '0';
+  range.max = String(TRAIT_MAX);
+  range.step = '1';
+  range.value = String(TRAIT_MAX / 2);
+  title.htmlFor = range.id;
+  ends.id = 'trait-ends-' + index;
+  range.setAttribute('aria-describedby', ends.id);
+  rail.append(range);
+  $('trait-fields').append(row);
+  return range;
+});
+
 function drawStrokes(ctx, strokes, size, ox = 0, oy = 0) {
   ctx.save(); ctx.translate(ox, oy); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const stroke of strokes || []) {
@@ -257,6 +296,7 @@ let editorVersion = '';
 function hasAvatar() { return Boolean(state.avatarPhoto || state.strokes.length); }
 function currentDraft() {
   const draft = { profileVersion: CARD_VERSION, group: $('group-input').value, strokes: state.strokes, avatarPhoto: state.avatarPhoto, baseUpdatedAt: editorVersion };
+  draft.traits = traitInputs.map(input => input.valueAsNumber);
   for (const field of FIELDS) draft[field.key] = $(field.id).value.trim();
   return draft;
 }
@@ -278,6 +318,7 @@ function updateForm() {
     if (counter) counter.textContent = count + '/' + field.max;
     input.setCustomValidity(count > field.max ? field.max + '자 이내로 줄여 주세요.' : '');
   }
+  traitInputs.forEach((input, index) => input.setAttribute('aria-valuetext', traitValueText(PROFILE_TRAITS[index], input.valueAsNumber)));
   keep(KEY, currentDraft());
   syncOnboarding();
 }
@@ -289,6 +330,9 @@ function openEditor() {
   for (const field of FIELDS) $(field.id).value = draft[field.key] || '';
   const group = state.mine && draft.baseUpdatedAt !== editorVersion ? state.mine.group : draft.group;
   $('group-input').value = isGroup(group) ? group : '';
+  const savedTraits = hasProfileTraits(draft.traits) ? draft.traits : state.mine?.traits;
+  const traits = hasProfileTraits(savedTraits) ? savedTraits : [];
+  traitInputs.forEach((input, index) => { input.value = traits[index] ?? TRAIT_MAX / 2; });
   state.strokes = structuredClone(draft.strokes || []);
   state.avatarPhoto = draft.avatarPhoto || '';
   $('form-error').hidden = true;
@@ -350,97 +394,84 @@ PENS.forEach(([color, label], i) => {
 for (const [id, width] of [['thin-pen', .012], ['thick-pen', .07]]) $(id).addEventListener('click', () => { state.width = width; for (const other of ['thin-pen', 'thick-pen']) { $(other).classList.toggle('selected', other === id); $(other).setAttribute('aria-pressed', String(other === id)); } });
 
 function profileBlock(parent, type, label, value) {
-  const block = el('section', `story-block ${type}`), top = el('div', 'story-top'); top.append(el('h3', 'story-label', label));
-  block.id = `profile-story-${type}`;
-  block.append(top, el('p', 'story-text', value || '')); parent.append(block);
+  const block = el('section', `story-block ${type}`);
+  block.append(el('h3', 'story-label', label), el('p', 'story-text', value));
+  parent.append(block);
 }
-function storyPage(body) {
-  return body.clientWidth ? Math.round(body.scrollLeft / body.clientWidth) : 0;
-}
-function markStoryPage(body) {
-  const page = storyPage(body);
-  Array.from(body.previousElementSibling.children).forEach((dot, index) => {
-    if (index === page) dot.setAttribute('aria-current', 'true');
-    else dot.removeAttribute('aria-current');
+
+function makeProfileFront(card) {
+  const front = el('section', 'card-face card-front');
+  front.id = 'profile-front';
+  front.setAttribute('aria-label', '카드 앞면');
+  const header = el('header', 'face-heading');
+  header.append(el('h2', 'face-name', card.name), el('p', 'face-job', card.jobInterest || ''));
+  const scene = el('div', 'face-scene');
+  scene.append(portrait(card, drawProfileStrokes));
+  const traits = el('section', 'face-traits');
+  const values = hasProfileTraits(card.traits) ? card.traits : null;
+  const traitHeader = el('h3', 'traits-heading', values ? '성향' : '성향 · 미입력');
+  const list = el('div', 'trait-list');
+  PROFILE_TRAITS.forEach((trait, index) => {
+    const { row, rail, track } = traitRow(trait, 'h4');
+    const value = values?.[index];
+    rail.setAttribute('role', 'img');
+    rail.setAttribute('aria-label', value === undefined ? '미입력' : traitValueText(trait, value));
+    if (value !== undefined) {
+      const marker = el('span', 'trait-marker');
+      marker.style.setProperty('--trait-position', `${value / TRAIT_MAX * 100}%`);
+      track.append(marker);
+    }
+    list.append(row);
   });
+  traits.append(traitHeader, list);
+  front.append(header, scene, traits);
+  return front;
 }
-function addStoryPager(container, body) {
-  body.id = 'profile-story-pages';
-  body.tabIndex = 0;
-  body.setAttribute('role', 'group');
-  body.setAttribute('aria-label', '자기소개 내용');
-  const pager = el('div', 'story-pagination');
-  pager.setAttribute('role', 'group');
-  pager.setAttribute('aria-label', '내용 페이지 선택');
-  const pages = Array.from(body.children);
-  function goTo(index) {
-    const page = Math.max(0, Math.min(pages.length - 1, index));
-    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    body.scrollTo({ left: page * body.clientWidth, behavior });
-  }
-  pages.forEach((panel, index) => {
-    const dot = el('button', 'story-dot');
-    dot.type = 'button';
-    dot.setAttribute('aria-label', panel.querySelector('.story-label').textContent);
-    dot.setAttribute('aria-controls', panel.id);
-    dot.addEventListener('click', () => goTo(index));
-    pager.append(dot);
-  });
-  body.addEventListener('scroll', () => markStoryPage(body), { passive: true });
-  body.addEventListener('keydown', event => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-    event.preventDefault();
-    goTo(storyPage(body) + (event.key === 'ArrowLeft' ? -1 : 1));
-  });
-  const stories = el('div', 'card-stories');
-  stories.append(pager, body);
-  container.append(stories);
-  markStoryPage(body);
-}
-let profileFitFrame = 0;
-function scheduleProfileFit() { cancelAnimationFrame(profileFitFrame); profileFitFrame = requestAnimationFrame(fitProfile); }
-function fitProfile() {
-  const dialog = $('profile-dialog'), node = $('profile-card'), viewport = $('profile-viewport'); if (!dialog.open) return;
-  const variants = [[18,14,216],[18,12,196],[17,11,180],[16,10,166]];
-  let fits = false;
-  for (const [font, pad, size] of variants) {
-    node.style.setProperty('--card-font-size', `${font}px`); node.style.setProperty('--card-pad', `${pad}px`); node.style.setProperty('--portrait-size', `${size}px`);
-    if (node.offsetHeight <= viewport.clientHeight - 7) { fits = true; break; }
-  }
-  node.dataset.fit = fits ? 'screen' : 'scroll'; positionReactions();
-}
-function openProfile(card) {
-  if (!own(card)) finishBrowseTip();
-  stopReactions(); state.current = card; const node = $('profile-card'); node.replaceChildren();
-  const top = el('header', 'card-identity'), heading = el('div', 'identity-copy');
-  const caption = el('div', 'identity-caption');
-  const kind = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
-  $('profile-kind').textContent = kind;
-  const job = el('p', 'identity-job', card.jobInterest || '');
-  job.setAttribute('aria-label', `관심 직무 ${card.jobInterest || ''}`);
-  caption.append(el('h2', '', card.name), job);
-  heading.append(caption);
-  if (card.dopamine?.trim()) {
-    const dopamine = el('div', 'identity-dopamine');
-    dopamine.append(el('h3', '', (card.profileVersion === CARD_VERSION ? QUESTIONS : LEGACY_LABELS).dopamine), el('p', '', card.dopamine));
-    heading.append(dopamine);
-  }
-  top.append(portrait(card, drawProfileStrokes), heading);
-  node.append(top);
+
+function makeProfileBack(card) {
+  const back = el('section', 'card-face card-back');
+  back.id = 'profile-back';
+  back.setAttribute('aria-label', '카드 뒷면');
+  const header = el('header', 'face-heading');
+  header.append(el('h2', 'face-name', card.name));
   const body = el('div', 'card-body');
   for (const section of profileSections(card)) profileBlock(body, section.kind, section.label, section.value);
-  addStoryPager(node, body);
+  back.append(header, body);
+  return back;
+}
+
+function setProfileFace(back, animate = false) {
+  $('profile-front').hidden = back;
+  $('profile-back').hidden = !back;
+  $('profile-turn').textContent = back ? '앞면 보기' : '뒷면 보기';
+  $('profile-viewport').setAttribute('aria-label', back ? '카드 뒷면' : '카드 앞면');
+  $('profile-viewport').scrollTop = 0;
+  if (animate && !reducedMotion.matches) {
+    $('profile-card').animate?.([
+      { opacity: .35, transform: `perspective(900px) rotateY(${back ? 17 : -17}deg) scale(.98)` },
+      { opacity: 1, transform: 'none' },
+    ], { duration: 220, easing: 'ease-out' });
+  }
+  positionReactions();
+}
+
+function flipProfile() {
+  const front = $('profile-front');
+  if (front && $('profile-dialog').open) setProfileFace(!front.hidden, true);
+}
+
+function openProfile(card) {
+  if (!own(card)) finishBrowseTip();
+  stopReactions();
+  state.current = card;
+  const kind = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
+  $('profile-kind').textContent = kind;
+  $('profile-card').replaceChildren(makeProfileFront(card), makeProfileBack(card));
   $('profile-actions').hidden = !own(card);
   $('reaction-stage').replaceChildren();
   showDialog($('profile-dialog'));
-  $('profile-viewport').scrollTop = 0;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    node.animate?.([
-      { opacity: .3, transform: 'translateY(18px) rotate(-2deg) scale(.97)' },
-      { opacity: 1, transform: 'none' },
-    ], { duration: 250, easing: 'cubic-bezier(.2,.8,.25,1)' });
-  }
-  scheduleProfileFit(); document.fonts.ready.then(scheduleProfileFit); startReactions(card);
+  setProfileFace(false);
+  startReactions(card);
 }
 function closeProfile() { if ($('profile-dialog').open) $('profile-dialog').close(); stopReactions(); }
 const imageSaveDialog = $('image-save-dialog');
@@ -509,7 +540,11 @@ createPhotoCropper($('photo-dialog'), avatarPhoto => {
 });
 document.querySelector('.close-editor').addEventListener('click', () => $('editor').close()); $('close-profile').addEventListener('click', closeProfile); $('profile-dialog').addEventListener('close', stopReactions);
 $('dock-button').addEventListener('click', () => state.mine ? openProfile(state.mine) : openEditor()); $('edit-profile').addEventListener('click', openEditor); $('save-image').addEventListener('click', saveImage);
-$('profile-viewport').addEventListener('scroll', positionReactions, { passive: true }); new ResizeObserver(scheduleProfileFit).observe($('profile-viewport')); window.addEventListener('resize', scheduleProfileFit); window.visualViewport?.addEventListener('resize', scheduleProfileFit); document.fonts.addEventListener('loadingdone', scheduleProfileFit);
+$('profile-turn').addEventListener('click', flipProfile);
+$('profile-card').addEventListener('click', () => { if (getSelection()?.isCollapsed !== false) flipProfile(); });
+$('profile-viewport').addEventListener('scroll', positionReactions, { passive: true });
+new ResizeObserver(positionReactions).observe($('profile-viewport'));
+window.visualViewport?.addEventListener('resize', positionReactions);
 for (const view of views) {
   $(`${view}-view`).addEventListener('click', () => {
     finishBrowseTip();

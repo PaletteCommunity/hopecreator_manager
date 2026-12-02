@@ -11,6 +11,13 @@ export const QUESTIONS = Object.freeze({
   concern: '진로와 관련해서 남들과 함께 나누고 싶은 고민이 있다면?',
   bucketList: '2027년 진로와 관련해 꼭 이루고 싶은 버킷리스트가 있다면?',
 });
+const PROFILE_TITLES = {
+  dopamine: '남들에게 영업하고 싶은 요즘 나의 최대 도파민',
+  attempts: '요즘 가장 몰입해서 배우고 있는 것',
+  experience: '2026년 나를 가장 성장하게 해준 경험',
+  bucketList: '2027년 진로와 관련해 꼭 이루고 싶은 버킷리스트',
+  concern: '진로와 관련해서 남들과 함께 나누고 싶은 고민',
+};
 export const LEGACY_LABELS = Object.freeze({
   dopamine: '요즘 나의 도파민', experience: '나를 소개하는 에피소드',
   attempts: '앞으로 되고 싶은 나', concern: '진로에 대한 요즘의 고민',
@@ -21,13 +28,25 @@ export const PROFILE_LIMITS = Object.freeze({
 });
 const legacyMates = new Set(['flame', 'wiz', 'vini', 'dutti', 'mini', 'inou', 'intoo', 'cloody', 'mmuni', 'inno']);
 export const MAX_PHOTO_LENGTH = 140000;
+export const TRAIT_MAX = 4;
+export const PROFILE_TRAITS = Object.freeze([
+  { title: '같이 이야기 나누고 싶은 사람', left: '비슷한 관심사', right: '다른 관심사' },
+  { title: '일을 맡았을 때', left: '기준에 맞추기', right: '방향을 정하기' },
+  { title: '진로 방향을 잡을 때', left: '계획부터', right: '작은 시도부터' },
+  { title: '진로를 탐색할 때', left: '한 직무 깊게', right: '여러 직무 짧게' },
+]);
+
+export function hasProfileTraits(values) {
+  return Array.isArray(values) && values.length === PROFILE_TRAITS.length &&
+    Array.from(values).every(value => Number.isInteger(value) && value >= 0 && value <= TRAIT_MAX);
+}
 
 export function profileSections(card) {
   const current = card.profileVersion === CARD_VERSION;
-  const labels = current ? QUESTIONS : LEGACY_LABELS;
+  const labels = current ? PROFILE_TITLES : LEGACY_LABELS;
   const sections = current
-    ? [['aspiration', 'attempts'], ['current', 'experience'], ['bucket', 'bucketList'], ['concern', 'concern']]
-    : [['current', 'experience'], ['aspiration', 'attempts'], ['concern', 'concern']];
+    ? [['dopamine', 'dopamine'], ['aspiration', 'attempts'], ['current', 'experience'], ['bucket', 'bucketList'], ['concern', 'concern']]
+    : [['dopamine', 'dopamine'], ['current', 'experience'], ['aspiration', 'attempts'], ['concern', 'concern']];
   return sections.map(([kind, key]) => ({ kind, label: labels[key], value: card[key] }))
     .filter(({ value }) => typeof value === 'string' && value.trim());
 }
@@ -58,6 +77,10 @@ export function parseProfile(payload) {
     if (!isGroup(payload.group)) throw Error('A~J 중 내 조를 선택해 주세요.');
     card.profileVersion = CARD_VERSION;
     card.group = payload.group;
+    if (payload.traits !== undefined) {
+      if (!hasProfileTraits(payload.traits)) throw Error('성향 슬라이더 값을 확인해 주세요.');
+      card.traits = [...payload.traits];
+    }
   } else {
     if (!legacyMates.has(payload.mateId) || !legacyMates.has(payload.aspirationMateId)) throw Error('페이지를 새로고침해 주세요.');
     card.mateId = payload.mateId;

@@ -1,5 +1,5 @@
 // The on-screen preview and the downloaded PNG use this same measured layout.
-import { CARD_VERSION, LEGACY_LABELS, profileSections } from './profile-contract.js?v=concern-last-1';
+import { hasProfileTraits, PROFILE_TRAITS, profileSections, TRAIT_MAX } from './profile-contract.js?v=card-faces-1';
 import { drawFallbackAvatar } from './avatar-art.js';
 
 const SYSTEM = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
@@ -9,17 +9,13 @@ const NAME_SIZE = 104;
 const nameFontAt = size => `800 ${size}px ${DISPLAY}`;
 const FONT = {
   job: '500 44px ' + BODY,
-  heading: '800 29px ' + DISPLAY,
-  answer: '500 34px ' + BODY,
-  dopamineHeading: '800 31px ' + DISPLAY,
-  dopamineAnswer: '500 39px ' + BODY,
-};
-const POSTCARD_LABELS = {
-  dopamine: '남들에게 영업하고 싶은 요즘 나의 최대 도파민',
-  aspiration: '요즘 가장 몰입해서 배우고 있는 것',
-  current: '2026년 나를 가장 성장하게 해준 경험',
-  bucket: '2027년 진로와 관련해 꼭 이루고 싶은 버킷리스트',
-  concern: '진로와 관련해서 남들과 함께 나누고 싶은 고민',
+  heading: '800 32px ' + DISPLAY,
+  answer: '500 40px ' + BODY,
+  dopamineHeading: '800 33px ' + DISPLAY,
+  dopamineAnswer: '500 42px ' + BODY,
+  traits: '800 40px ' + DISPLAY,
+  traitTitle: '800 30px ' + DISPLAY,
+  traitEnd: '500 27px ' + BODY,
 };
 const INK = '#28372e';
 const SURROUND = '#e9ddc8';
@@ -31,7 +27,9 @@ const CONTENT = { x: 98, width: 804 };
 const CHARACTER_SIZE = 400;
 const NAME_STEP = 110;
 const JOB_STEP = 55;
-const HEADING_STEP = 39;
+const HEADING_STEP = 42;
+const BACK_NAME_STEP = 84;
+const TRAITS_PANEL_HEIGHT = 101 + PROFILE_TRAITS.length * 112;
 const ISLAND_HEIGHT_RATIO = 1040 / 1600;
 const islandUrl = new URL('./assets/report-island.svg', import.meta.url).href;
 let islandImage;
@@ -171,82 +169,126 @@ function textLines(ctx, lines, x, y, spacing, font, color) {
   lines.forEach((line, index) => ctx.fillText(line, x, y + index * spacing));
 }
 
-function measure(ctx, card) {
-  ctx.font = nameFontAt(NAME_SIZE);
+function measureName(ctx, card, preferredSize) {
+  ctx.font = nameFontAt(preferredSize);
   const longestNameLine = Math.max(1, ...String(card.name ?? '').split(/\r\n?|\n/u).map(line => ctx.measureText(line).width));
-  const nameSize = Math.max(70, Math.min(NAME_SIZE, Math.floor(NAME_SIZE * CONTENT.width / longestNameLine)));
+  const nameSize = Math.max(70, Math.min(preferredSize, Math.floor(preferredSize * CONTENT.width / longestNameLine)));
   const nameFont = nameFontAt(nameSize);
-  const name = linesFor(ctx, card.name, CONTENT.width, nameFont);
+  return { name: linesFor(ctx, card.name, CONTENT.width, nameFont), nameFont };
+}
+
+function measureFront(ctx, card) {
+  const { name, nameFont } = measureName(ctx, card, NAME_SIZE);
   const job = card.jobInterest?.trim() ? linesFor(ctx, card.jobInterest, CONTENT.width, FONT.job) : [];
   const nameY = FRAME.y + 131;
   const nameEnd = nameY + (name.length - 1) * NAME_STEP;
   const jobY = nameEnd + 58;
   const identityEnd = job.length ? jobY + (job.length - 1) * JOB_STEP : nameEnd;
   const photoY = identityEnd + 42;
-  const current = card.profileVersion === CARD_VERSION;
-  const entries = profileSections(card);
-  if (card.dopamine?.trim()) {
-    entries.unshift({ kind: 'dopamine', label: LEGACY_LABELS.dopamine, value: card.dopamine });
-  }
-  let sectionTop = photoY + PHOTO.height + 38;
-  const sections = entries.map(({ kind, label, value }) => {
+  const traitsY = photoY + PHOTO.height + 35;
+  const height = traitsY + TRAITS_PANEL_HEIGHT + FRAME.y + 33;
+  return { name, nameFont, job, nameY, jobY, photoY, traitsY, height };
+}
+
+function measureBack(ctx, card, minHeight) {
+  const { name, nameFont } = measureName(ctx, card, 77);
+  const nameY = FRAME.y + 111;
+  const lineY = nameY + (name.length - 1) * BACK_NAME_STEP + 33;
+  let sectionTop = lineY + 36;
+  const sections = profileSections(card).map(({ kind, label, value }) => {
     const highlight = kind === 'dopamine';
     const inset = highlight ? 27 : 0;
     const width = CONTENT.width - inset * 2;
     const headingFont = highlight ? FONT.dopamineHeading : FONT.heading;
     const answerFont = highlight ? FONT.dopamineAnswer : FONT.answer;
-    const answerStep = highlight ? 53 : 47;
-    const heading = linesFor(ctx, current ? POSTCARD_LABELS[kind] : label, width, headingFont);
+    const answerStep = highlight ? 57 : 55;
+    const heading = linesFor(ctx, label, width, headingFont);
     const answer = linesFor(ctx, value, width, answerFont);
     const top = sectionTop;
     const headingY = top + (highlight ? 47 : 29);
-    const answerY = headingY + (heading.length - 1) * HEADING_STEP + (highlight ? 53 : 48);
+    const answerY = headingY + (heading.length - 1) * HEADING_STEP + (highlight ? 56 : 53);
     const end = answerY + (answer.length - 1) * answerStep;
-    const bottom = end + (highlight ? 28 : 21);
-    sectionTop = bottom + (highlight ? 23 : 22);
+    const bottom = end + (highlight ? 30 : 24);
+    sectionTop = bottom + (highlight ? 30 : 28);
     return { highlight, inset, top, bottom, heading, headingY, headingFont, answer, answerY, answerFont, answerStep };
   });
-  const height = sectionTop + FRAME.y + 19;
-  return { name, nameFont, job, nameY, jobY, photoY, sections, height };
+  const requiredHeight = sectionTop + FRAME.y + 19;
+  const height = Math.max(minHeight, requiredHeight);
+  const extraGap = Math.min(36, Math.floor((height - requiredHeight) / Math.max(1, sections.length - 1)));
+  return { name, nameFont, nameY, lineY, sections, height, extraGap };
 }
 
-function paintSections(ctx, sections) {
+function circle(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function paintTraits(ctx, card, top) {
+  const panel = ctx.createLinearGradient(CONTENT.x, top, CONTENT.x + CONTENT.width, top + TRAITS_PANEL_HEIGHT);
+  panel.addColorStop(0, '#fff9eb');
+  panel.addColorStop(1, '#eaf5ec');
+  box(ctx, CONTENT.x, top, CONTENT.width, TRAITS_PANEL_HEIGHT, 22, panel);
+  const values = hasProfileTraits(card.traits) ? card.traits : null;
+  const left = CONTENT.x + 28;
+  const right = CONTENT.x + CONTENT.width - 28;
+  textLines(ctx, [values ? '성향' : '성향 · 미입력'], left, top + 50, 0, FONT.traits, '#285749');
+
+  const trackLeft = left + 11;
+  const trackWidth = right - 11 - trackLeft;
+  const track = ctx.createLinearGradient(trackLeft, 0, trackLeft + trackWidth, 0);
+  track.addColorStop(0, '#efcea6');
+  track.addColorStop(.5, '#eee4cb');
+  track.addColorStop(1, '#acd9d1');
+  PROFILE_TRAITS.forEach((trait, index) => {
+    const y = top + 105 + index * 112;
+    textLines(ctx, [trait.title], left, y, 0, FONT.traitTitle, '#294e42');
+    ctx.font = FONT.traitEnd;
+    const rightLabel = right - ctx.measureText(trait.right).width;
+    textLines(ctx, [trait.left], left, y + 39, 0, FONT.traitEnd, '#4e6256');
+    textLines(ctx, [trait.right], rightLabel, y + 39, 0, FONT.traitEnd, '#4e6256');
+    const railY = y + 64;
+    box(ctx, trackLeft, railY - 7, trackWidth, 14, 7, track);
+    for (let tick = 0; tick <= TRAIT_MAX; tick++) {
+      circle(ctx, trackLeft + trackWidth * tick / TRAIT_MAX, railY, 4, '#fffcf2');
+    }
+    if (values) {
+      const marker = trackLeft + trackWidth * values[index] / TRAIT_MAX;
+      circle(ctx, marker, railY, 20, '#2e6254');
+      circle(ctx, marker, railY, 18, '#fffdf5');
+      circle(ctx, marker, railY, 13, '#397968');
+    }
+  });
+}
+
+function paintSections(ctx, { sections, extraGap }) {
+  let offset = 0;
   for (const { highlight, inset, top, bottom, heading, headingY, headingFont, answer, answerY, answerFont, answerStep } of sections) {
     if (highlight) {
-      box(ctx, CONTENT.x, top, CONTENT.width, bottom - top, 15, '#f7dfbf');
+      box(ctx, CONTENT.x, top + offset, CONTENT.width, bottom - top, 15, '#f7dfbf');
     } else {
       ctx.fillStyle = '#dcc39c';
-      ctx.fillRect(CONTENT.x, bottom, CONTENT.width, 1.5);
+      ctx.fillRect(CONTENT.x, bottom + offset, CONTENT.width, 1.5);
     }
     const x = CONTENT.x + inset;
-    textLines(ctx, heading, x, headingY, HEADING_STEP, headingFont, '#88523c');
-    textLines(ctx, answer, x, answerY, answerStep, answerFont, INK);
+    textLines(ctx, heading, x, headingY + offset, HEADING_STEP, headingFont, '#88523c');
+    textLines(ctx, answer, x, answerY + offset, answerStep, answerFont, INK);
+    offset += extraGap;
   }
 }
 
-/** Renders every answer, scaling unusually tall exports to fit mobile canvases. */
-export async function createProfileImage(card, { drawStrokes }) {
-  if (document.fonts) {
-    await Promise.all([
-      document.fonts.load(FONT.heading, card.name || '나의 성장 경험').catch(() => {}),
-      document.fonts.load(FONT.answer, card.experience || '자기소개 카드').catch(() => {}),
-    ]);
-  }
-  const [photo, island] = await Promise.all([loadImage(card.avatarPhoto), loadIsland()]);
-  const canvas = document.createElement('canvas');
-  let ctx = canvas.getContext('2d');
-  if (!ctx) throw Error('Canvas is unavailable');
-  const layout = measure(ctx, card);
-
-  const scale = Math.min(1, SAFE_CANVAS_HEIGHT / layout.height);
+function prepareCanvas(canvas, height) {
+  const scale = Math.min(1, SAFE_CANVAS_HEIGHT / height);
   canvas.width = Math.ceil(EXPORT_WIDTH * scale);
-  canvas.height = Math.min(SAFE_CANVAS_HEIGHT, Math.ceil(layout.height * scale));
-  ctx = canvas.getContext('2d');
+  canvas.height = Math.min(SAFE_CANVAS_HEIGHT, Math.ceil(height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw Error('Canvas is unavailable');
   ctx.imageSmoothingQuality = 'high';
   ctx.scale(scale, scale);
   ctx.fillStyle = SURROUND;
   ctx.fillRect(0, 0, canvas.width / scale, canvas.height / scale);
-  const frameHeight = layout.height - FRAME.y * 2;
+  const frameHeight = height - FRAME.y * 2;
   box(ctx, FRAME.x + 2, FRAME.y + 8, FRAME.width, frameHeight, FRAME.radius, '#d3bea0');
   ctx.save();
   rounded(ctx, FRAME.x, FRAME.y, FRAME.width, frameHeight, FRAME.radius);
@@ -261,10 +303,37 @@ export async function createProfileImage(card, { drawStrokes }) {
   ctx.lineWidth = 2;
   rounded(ctx, FRAME.x + 12, FRAME.y + 12, FRAME.width - 24, frameHeight - 24, FRAME.radius - 6);
   ctx.stroke();
-  textLines(ctx, layout.name, CONTENT.x, layout.nameY, NAME_STEP, layout.nameFont, INK);
-  textLines(ctx, layout.job, CONTENT.x + 2, layout.jobY, JOB_STEP, FONT.job, '#695446');
-  paintScene(ctx, card, photo, island, drawStrokes, layout.photoY);
-  paintSections(ctx, layout.sections);
-  ctx.restore();
-  return canvas;
+  return ctx;
+}
+
+/** Each face gets its own PNG, with room for all answers on the back. */
+export async function createProfileImages(card, { drawStrokes }) {
+  if (document.fonts) {
+    await Promise.all([
+      document.fonts.load(FONT.heading, card.name || '나의 성장 경험').catch(() => {}),
+      document.fonts.load(FONT.answer, card.experience || '자기소개 카드').catch(() => {}),
+    ]);
+  }
+  const [photo, island] = await Promise.all([loadImage(card.avatarPhoto), loadIsland()]);
+  const front = document.createElement('canvas');
+  const back = document.createElement('canvas');
+  const measuring = front.getContext('2d');
+  if (!measuring) throw Error('Canvas is unavailable');
+  const frontLayout = measureFront(measuring, card);
+  const backLayout = measureBack(measuring, card, frontLayout.height);
+
+  const frontContext = prepareCanvas(front, frontLayout.height);
+  textLines(frontContext, frontLayout.name, CONTENT.x, frontLayout.nameY, NAME_STEP, frontLayout.nameFont, INK);
+  textLines(frontContext, frontLayout.job, CONTENT.x + 2, frontLayout.jobY, JOB_STEP, FONT.job, '#695446');
+  paintScene(frontContext, card, photo, island, drawStrokes, frontLayout.photoY);
+  paintTraits(frontContext, card, frontLayout.traitsY);
+  frontContext.restore();
+
+  const backContext = prepareCanvas(back, backLayout.height);
+  textLines(backContext, backLayout.name, CONTENT.x, backLayout.nameY, BACK_NAME_STEP, backLayout.nameFont, INK);
+  backContext.fillStyle = '#d7bd97';
+  backContext.fillRect(CONTENT.x, backLayout.lineY, CONTENT.width, 2);
+  paintSections(backContext, backLayout);
+  backContext.restore();
+  return { front, back };
 }

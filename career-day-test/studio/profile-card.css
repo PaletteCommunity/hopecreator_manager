@@ -14,210 +14,253 @@
 #hc-root #profile-kind:empty{visibility:hidden}
 #hc-root #close-profile{display:grid;place-items:center;min-width:44px;width:44px;min-height:44px;height:44px;padding:0;border-radius:50%}
 #hc-root #profile-dialog>.profile-viewport{position:relative;flex:1 1 auto;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#deb99f transparent;border-radius:18px;scroll-padding:12px;-webkit-overflow-scrolling:touch}
-#hc-root #profile-card.profile-sheet{--card-font-size:18px;--card-pad:20px;--portrait-size:148px;--card-line-height:1.4;position:relative;display:block;min-height:0;width:100%;margin:0;padding:0;border:1.5px solid #e4ae88;border-radius:18px;background:#fffdfa;color:#292a2d;box-shadow:0 3px 12px #2020200d;overflow:hidden;isolation:isolate}
-#hc-root #profile-card.profile-sheet:before,#hc-root #profile-card.profile-sheet:after{content:none;display:none}
-#hc-root #profile-card .card-identity {
-  position: relative;
+#hc-root #profile-dialog > .profile-controls {
   display: grid;
-  grid-template-columns: min(var(--portrait-size), 44%) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(9px, 3vw, 16px);
-  min-width: 0;
-  margin: 0;
-  padding: min(var(--card-pad), 17px) var(--card-pad);
-  background: #fff0e2;
-  isolation: isolate;
-  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) auto minmax(44px, 1fr);
+  gap: 8px;
 }
-#hc-root #profile-card .card-identity:after{content:'';position:absolute;top:0;right:0;width:34px;height:34px;background:#ed7940;clip-path:polygon(100% 0,100% 100%,0 0);z-index:-1}
-#hc-root #profile-card .card-identity > .mate-portrait,
-#hc-root #profile-card .card-identity > .mate-portrait.drawn {
+#hc-root #profile-kind {
+  max-width: 100%;
+  justify-self: start;
+}
+#hc-root #close-profile { justify-self: end; }
+#hc-root #profile-turn {
+  min-height: 44px;
+  padding: 7px 18px;
+  border: 1px solid #a8c9bd;
+  border-radius: 999px;
+  background: #e9f4ec;
+  color: #254e44;
+  font: 800 15px/1.2 var(--font-display);
+  white-space: nowrap;
+}
+#hc-root #profile-turn:hover { background: #dcefe3; }
+#hc-root :is(#profile-turn, .trait-range, .image-save-tabs button):focus-visible {
+  outline: 2px solid #28695b;
+  outline-offset: 2px;
+}
+#hc-root #profile-dialog > .profile-viewport { padding: 0 2px 6px; }
+#hc-root #profile-card.profile-sheet {
   position: relative;
   display: block;
   width: 100%;
-  height: auto;
-  max-width: none;
-  aspect-ratio: 1;
+  min-height: 0;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  filter: none;
-  overflow: visible;
-  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #d5b98e;
+  border-radius: 18px;
+  background: #fffaed;
+  color: #253e34;
+  box-shadow: 0 3px 12px #20202025;
+  cursor: pointer;
 }
-#hc-root #profile-card .card-identity > .mate-portrait::before {
-  content: '';
-  position: absolute;
-  inset: 8%;
-  z-index: -1;
-  border-radius: 50%;
-  background: #ffdfc1;
+#hc-root #profile-card.profile-sheet::before,
+#hc-root #profile-card.profile-sheet::after { content: none; }
+#hc-root #profile-card .card-face {
+  padding: clamp(12px, 4vw, 20px);
+  background: linear-gradient(155deg, #f6e6c8 0, #fff8e7 33%, #fffdf5 70%);
 }
-#hc-root #profile-card .card-identity>.mate-portrait>img,#hc-root #profile-card .card-identity>.mate-portrait>svg{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:1;background:transparent;filter:none}
-#hc-root #profile-card .identity-copy{min-width:0;padding:3px 0}
-#hc-root #profile-card .identity-copy h2{margin:0;color:#292a2d;font-family:var(--font-display);font-size:clamp(24px,7.1vw,30px);font-weight:800;font-variation-settings:'DANC' 50;line-height:1.22;letter-spacing:-.035em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
-#hc-root #profile-card .identity-job{display:block;margin:5px 0 0;color:#755440;font-family:var(--font-body);font-size:14px;font-weight:400;line-height:1.45;letter-spacing:-.015em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
-#hc-root #profile-card .identity-job:empty{display:none}
-#hc-root #profile-card .identity-dopamine {
-  max-width: 232px;
-  margin: 11px 0 0;
-  padding: 7px 8px;
-  font-family: var(--font-body);
+#hc-root #profile-card .card-face[hidden] { display: none; }
+#hc-root #profile-card .face-heading { margin: 0 0 11px; }
+#hc-root #profile-card .face-name {
+  margin: 0;
+  color: #243b31;
+  font: 800 clamp(24px, 7.1vw, 37px)/1.12 var(--font-display);
+  overflow-wrap: anywhere;
+  letter-spacing: -.024em;
+}
+#hc-root #profile-card .face-job {
+  margin: 4px 0 0;
+  color: #695446;
+  font: 500 14px/1.35 HCProfileBody, var(--font-body);
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-#hc-root #profile-card .identity-dopamine h3::before {
-  content: '';
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  margin-inline-end: 5px;
-  background: #e67832;
-  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
-}
-#hc-root #profile-card .identity-dopamine h3 {
-  margin: 0 0 3px;
-  color: #864c2d;
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 800;
-  font-variation-settings: 'DANC' 50;
-  line-height: 1.35;
-  word-break: keep-all;
-}
-#hc-root #profile-card .identity-dopamine p {
-  margin: 0;
-  color: #493226;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: pre-wrap;
-}
-#hc-root #profile-card .card-body{display:flex;margin:0}
-#hc-root #profile-card .story-block{position:relative;display:block;min-width:0;margin:0;padding:0;border:0;background:transparent}
-#hc-root #profile-card .story-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;min-height:22px;margin:0 0 7px}
-#hc-root #profile-card .story-label{display:block;min-width:0;max-width:100%;margin:0;padding:0;color:#9e5736;font-family:var(--font-display);font-size:15px;font-weight:800;font-variation-settings:'DANC' 50;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
-#hc-root #profile-card .story-text{display:block;margin:0;padding:0;color:#292a2d;font-family:var(--font-body);font-size:var(--card-font-size);font-weight:400;line-height:var(--card-line-height);letter-spacing:-.025em;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;text-wrap:pretty}
-#hc-root #profile-card .story-mates{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;max-width:100%;margin:0}
-#hc-root #profile-card .mate-tag{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-height:24px;color:#81573d;font-family:var(--font-body);font-size:12px;font-weight:500;line-height:1.25;letter-spacing:-.025em;white-space:normal;overflow-wrap:anywhere;word-break:keep-all}
-#hc-root #profile-card .mate-mini{display:flex;align-items:center;justify-content:center;flex:0 0 23px;width:23px;height:23px}
-#hc-root #profile-card .mate-mini>.mate-portrait,#hc-root #profile-card .mate-mini>.mate-portrait.drawn{display:block;flex:0 0 23px;width:23px;height:23px;max-width:23px;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;filter:none;overflow:visible}
-#hc-root #profile-card .mate-mini .mate-portrait>img,#hc-root #profile-card .mate-mini .mate-portrait>svg{display:block;width:100%;height:100%;object-fit:contain;background:transparent;filter:none}
-#hc-root #profile-card :is(.story-text,.identity-job,.identity-dopamine p){font-family:HCProfileBody,var(--font-body);font-weight:500}
-#hc-root #profile-card .story-block.concern .story-label{color:#68615c}
-#hc-root #profile-card .profile-sheet-footer{margin:0;padding:0 var(--card-pad) var(--card-pad);font-size:12px;line-height:1.4;color:#a38a78}
-
-#hc-root #profile-dialog > .profile-viewport {
-  padding: 0 2px 8px;
-}
-#hc-root #profile-dialog #profile-card .card-identity {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'caption' 'portrait' 'dopamine';
-  justify-items: center;
-  gap: 6px;
-  padding: 10px 14px 11px;
-  background: linear-gradient(180deg, transparent 55%, #fffdfa 100%),
-              radial-gradient(ellipse at 50% 63%, #ffe0c4 0%, #fff0e2 72%);
-}
-#hc-root #profile-dialog #profile-card .identity-copy {
-  display: contents;
-}
-#hc-root #profile-dialog #profile-card .identity-caption {
-  grid-area: caption;
-  width: 100%;
-  text-align: center;
-}
-#hc-root #profile-dialog #profile-card .identity-caption h2 {
-  font-size: clamp(24px, 8vw, 34px);
-}
-#hc-root #profile-dialog #profile-card .identity-job {
-  margin-top: 3px;
-}
-#hc-root #profile-dialog #profile-card .card-identity > .mate-portrait {
-  grid-area: portrait;
-  width: min(var(--portrait-size), 80%);
-}
-#hc-root #profile-dialog #profile-card .card-identity > .mate-portrait::before {
-  background: #ffd8b6;
-}
-#hc-root #profile-dialog #profile-card .identity-dopamine {
-  grid-area: dopamine;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  width: min(100%, 312px);
-  max-width: none;
-  margin: 3px 0 0;
-  padding: 5px 0;
-}
-#hc-root #profile-dialog #profile-card .identity-dopamine h3 {
-  margin: 0;
-}
-#hc-root #profile-dialog #profile-card .identity-dopamine p {
-  flex: 1 1 124px;
-  min-width: 0;
-}
-#hc-root #profile-dialog #profile-card .card-stories {
-  padding: 2px var(--card-pad) 7px;
-}
-#hc-root #profile-dialog #profile-card .card-body {
-  flex-direction: row;
-  gap: 0;
-  padding: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  border-radius: 10px;
-}
-#hc-root #profile-dialog #profile-card .card-body::-webkit-scrollbar { display: none; }
-#hc-root #profile-dialog #profile-card .card-body:focus-visible {
-  outline: 2px solid #a83b13;
-  outline-offset: -2px;
-}
-#hc-root #profile-dialog #profile-card .card-body > .story-block {
-  flex: 0 0 100%;
-  min-width: 0;
-  padding: 9px 11px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-#hc-root #profile-card .story-pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1px;
-  margin: 0 0 2px;
-}
-#hc-root #profile-card .story-dot {
+#hc-root #profile-card .face-job:empty { display: none; }
+#hc-root #profile-card .face-scene {
   display: grid;
   place-items: center;
-  width: 32px;
-  min-width: 32px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-}
-#hc-root #profile-card .story-dot::before {
-  content: '';
-  width: 7px;
-  height: 7px;
+  width: 100%;
+  aspect-ratio: 1.96;
+  border: 4px solid #fffff4;
   border-radius: 10px;
-  background: #c19374;
+  background: #b9edf4 url('./assets/report-island.svg') center 43% / 100% auto no-repeat;
+  box-shadow: 0 1px 0 1px #d8c29b;
+  overflow: hidden;
 }
-#hc-root #profile-card .story-dot[aria-current="true"]::before {
-  width: 17px;
-  background: #ad411a;
+#hc-root #profile-card .face-scene > .mate-portrait {
+  display: block;
+  width: 58%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
-#hc-root #profile-card .story-dot:focus-visible {
-  outline: 2px solid #a83b13;
-  outline-offset: -2px;
+#hc-root #profile-card .face-scene > .mate-portrait > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  object-fit: contain;
+}
+
+#hc-root .face-traits {
+  min-width: 0;
+  padding: 8px 12px 11px;
+  border: 1px solid #c4dbcf;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #fffaf0 8%, #ecf4e9 100%);
+}
+#hc-root .face-traits { margin-top: 13px; }
+#hc-root :is(.traits-heading,.resume-traits legend,.resume-side-title) {
+  padding: 0;
+  color: #285749;
+  font: 800 17px/1.25 var(--font-display);
+}
+#hc-root .traits-heading { margin: 2px 0 7px; }
+#hc-root #editor .resume-traits { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
+#hc-root #editor .resume-traits legend { padding: 0 0 1px; }
+#hc-root #editor .resume-side-title { margin: 18px 0 4px; }
+#hc-root .trait-list { display: grid; gap: 8px 17px; }
+#hc-root .trait-row { min-width: 0; }
+#hc-root .trait-title {
+  display: block;
+  margin: 0 0 3px;
+  color: #294e42;
+  font: 800 13px/1.25 var(--font-display);
+  overflow-wrap: anywhere;
+}
+#hc-root .trait-ends {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  color: #4e6256;
+  font: 500 12px/1.25 HCProfileBody, var(--font-body);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#hc-root .trait-ends > :last-child { text-align: right; }
+#hc-root .trait-rail { position: relative; height: 17px; }
+#hc-root .resume-traits .trait-rail { height: 31px; }
+#hc-root .trait-track {
+  position: absolute;
+  inset-inline: 9px;
+  top: 50%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 7px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: var(--trait-gradient, linear-gradient(90deg, #efcea6, #eee4cb 50%, #acd9d1));
+}
+#hc-root .trait-tick {
+  flex: 0 0 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffffffd9;
+}
+#hc-root .trait-marker {
+  position: absolute;
+  top: 50%;
+  left: var(--trait-position);
+  transform: translate(-50%, -50%);
+}
+#hc-root #editor .resume-traits {
+  --trait-gradient: linear-gradient(90deg, #e8ceb5, #f4dec6 50%, #edb98d);
+  --trait-thumb: #c16a37;
+  --trait-thumb-edge: #9e5028;
+}
+#hc-root #editor :is(.resume-traits legend,.resume-side-title) { color: #694a36; }
+#hc-root #editor .resume-traits .trait-list { gap: 0; }
+#hc-root #editor .resume-traits .resume-prompt {
+  margin: 0;
+  color: #6d4e39;
+}
+#hc-root #editor .resume-traits :is(.trait-ends,.trait-rail) { margin-inline: 8px; }
+#hc-root #editor .resume-traits .trait-ends { margin-top: 5px; color: #6d594a; }
+#hc-root .trait-marker {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fffdf5;
+  border-radius: 50%;
+  background: var(--trait-thumb, #397968);
+  box-shadow: 0 0 0 1px var(--trait-thumb-edge, #2e6254), 0 2px 4px #2f504839;
+}
+#hc-root #editor input.trait-range {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+#hc-root input.trait-range::-webkit-slider-runnable-track { height: 18px; background: transparent; }
+#hc-root input.trait-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fffdf5;
+  border-radius: 50%;
+  background: var(--trait-thumb, #397968);
+  box-shadow: 0 0 0 1px var(--trait-thumb-edge, #2e6254), 0 2px 4px #2f504839;
+}
+#hc-root input.trait-range::-moz-range-track { height: 18px; background: transparent; }
+#hc-root input.trait-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fffdf5;
+  border-radius: 50%;
+  background: var(--trait-thumb, #397968);
+  box-shadow: 0 0 0 1px var(--trait-thumb-edge, #2e6254), 0 2px 4px #2f504839;
+}
+
+#hc-root #profile-card .card-back > .face-heading {
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e3d0ad;
+}
+#hc-root #profile-card .card-body { display: grid; margin: 0; gap: 0; }
+#hc-root #profile-card .story-block { min-width: 0; margin: 0; padding: 10px 0; }
+#hc-root #profile-card .story-block + .story-block { border-bottom: 1px solid #ecdfc6; }
+#hc-root #profile-card .story-block:last-child { border-bottom: 0; }
+#hc-root #profile-card .story-block.dopamine {
+  margin: 1px 0 3px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f7dfbf;
+}
+#hc-root #profile-card .story-label {
+  margin: 0 0 4px;
+  color: #88523c;
+  font: 800 14px/1.38 var(--font-display);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#hc-root #profile-card .story-text {
+  margin: 0;
+  color: #28372e;
+  font: 500 16px/1.48 HCProfileBody, var(--font-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 560px) {
+  #hc-root #editor .resume-traits .trait-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
 }
 
 #hc-root #profile-dialog>.reaction-buttons{position:relative;bottom:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:0 0 auto;gap:6px;min-height:44px;margin:9px 0 0;padding:0;background:transparent;z-index:25}
@@ -283,14 +326,8 @@
 @media(max-width:600px){
   #hc-root #profile-dialog[open]{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:9px;border-radius:20px}
   #hc-root #profile-dialog>.profile-controls{margin-bottom:6px}
-  #hc-root #profile-card .card-identity{padding-inline:min(var(--card-pad),14px)}
-  #hc-root #profile-card .identity-copy h2{font-size:clamp(23px,7.3vw,30px)}
-  #hc-root #profile-card .identity-dopamine{padding:6px}
-  #hc-root #profile-card .story-top{gap:5px 7px}
 }
 @media(max-width:340px){
-  #hc-root #profile-card .story-top{align-items:flex-start;gap:5px}
-  #hc-root #profile-card .mate-tag{font-size:12px}
   #hc-root #profile-dialog>.reaction-buttons{gap:4px}
   #hc-root #profile-dialog .reaction-buttons>button{font-size:13px;gap:3px}
   #hc-root #profile-dialog .reaction-buttons>button>svg{width:15px;height:15px}
@@ -366,3 +403,22 @@
 @media (any-pointer: coarse) {
   #hc-root #image-save-dialog .image-save-touch-hint { display: block; }
 }
+
+#hc-root #image-save-dialog .image-save-tabs {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 12px 8px;
+}
+#hc-root #image-save-dialog .image-save-tabs .button {
+  min-height: 40px;
+  border: 1px solid #d5dfd3;
+  background: #fffcf7;
+  color: #315447;
+}
+#hc-root #image-save-dialog .image-save-tabs .button[aria-pressed="true"] {
+  border-color: #a8c9bd;
+  background: #e9f4ec;
+}
+#hc-root #image-save-share { width: 100%; margin-top: 7px; }
