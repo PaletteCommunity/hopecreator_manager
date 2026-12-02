@@ -16,10 +16,11 @@ Unmodified official WOFF2. See Pretendard-OFL.txt for the SIL OFL 1.1 and copyri
 https://github.com/orioncactus/pretendard/tree/v1.3.9
 
 
-# NanumSquareRound Regular / 나눔스퀘어라운드 Regular
+# NanumSquareRound / 나눔스퀘어라운드
 
-NAVER Corporation. Weight 400. Unmodified official WOFF2.
+NAVER Corporation. Regular (400) and Bold (700). Unmodified official WOFF2 files.
 See NanumSquareRound-OFL.txt for the SIL Open Font License and copyright notice.
 
 https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundR.woff2
+https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundB.woff2
 https://help.naver.com/service/30016/contents/18088?osType=PC

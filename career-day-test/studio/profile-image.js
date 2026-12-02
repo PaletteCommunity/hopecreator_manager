@@ -11,11 +11,10 @@ const nameFontAt = size => `800 ${size}px ${DISPLAY}`;
 const FONT = {
   job: '500 44px ' + BODY,
   heading: '800 32px ' + DISPLAY,
-  answer: '400 40px ' + ANSWERS,
+  answer: '700 37px ' + ANSWERS,
   dopamineHeading: '800 33px ' + DISPLAY,
-  dopamineAnswer: '400 42px ' + ANSWERS,
+  dopamineAnswer: '700 39px ' + ANSWERS,
   faceLabel: '800 32px ' + DISPLAY,
-  traits: '800 40px ' + DISPLAY,
   traitTitle: '800 30px ' + DISPLAY,
   traitEnd: '500 27px ' + BODY,
 };
@@ -26,12 +25,15 @@ const SAFE_CANVAS_HEIGHT = 4096;
 const FRAME = { x: 30, y: 30, width: 940, radius: 20 };
 const PHOTO = { x: 84, width: 832, height: 448, mat: 14 };
 const CONTENT = { x: 98, width: 804 };
+const NAMEPLATE = { x: PHOTO.x, y: 64, width: PHOTO.width, inset: 42 };
 const CHARACTER_SIZE = 400;
 const NAME_STEP = 110;
 const JOB_STEP = 55;
 const HEADING_STEP = 42;
 const BACK_NAME_STEP = 84;
-const TRAITS_PANEL_HEIGHT = 101 + PROFILE_TRAITS.length * 112;
+const TRAIT_ROW_STEP = 112;
+const TRAIT_FIRST_Y = 48;
+const TRAITS_PANEL_HEIGHT = TRAIT_FIRST_Y + (PROFILE_TRAITS.length - 1) * TRAIT_ROW_STEP + 105;
 const BACK_HIGHLIGHTS = {
   dopamine: { background: '#ffefda', label: '#895132' },
   concern: { background: '#e4f1ea', label: '#35675a' },
@@ -175,25 +177,27 @@ function textLines(ctx, lines, x, y, spacing, font, color) {
   lines.forEach((line, index) => ctx.fillText(line, x, y + index * spacing));
 }
 
-function measureName(ctx, card, preferredSize) {
+function measureName(ctx, card, preferredSize, maxWidth = CONTENT.width) {
   ctx.font = nameFontAt(preferredSize);
   const longestNameLine = Math.max(1, ...String(card.name ?? '').split(/\r\n?|\n/u).map(line => ctx.measureText(line).width));
-  const nameSize = Math.max(70, Math.min(preferredSize, Math.floor(preferredSize * CONTENT.width / longestNameLine)));
+  const nameSize = Math.max(70, Math.min(preferredSize, Math.floor(preferredSize * maxWidth / longestNameLine)));
   const nameFont = nameFontAt(nameSize);
-  return { name: linesFor(ctx, card.name, CONTENT.width, nameFont), nameFont };
+  return { name: linesFor(ctx, card.name, maxWidth, nameFont), nameFont };
 }
 
 function measureFront(ctx, card) {
-  const { name, nameFont } = measureName(ctx, card, NAME_SIZE);
-  const job = card.jobInterest?.trim() ? linesFor(ctx, card.jobInterest, CONTENT.width, FONT.job) : [];
-  const nameY = FRAME.y + 131;
+  const textWidth = NAMEPLATE.width - NAMEPLATE.inset * 2;
+  const { name, nameFont } = measureName(ctx, card, NAME_SIZE, textWidth);
+  const job = card.jobInterest?.trim() ? linesFor(ctx, card.jobInterest, textWidth, FONT.job) : [];
+  const nameY = NAMEPLATE.y + 102;
   const nameEnd = nameY + (name.length - 1) * NAME_STEP;
   const jobY = nameEnd + 58;
   const identityEnd = job.length ? jobY + (job.length - 1) * JOB_STEP : nameEnd;
-  const photoY = identityEnd + 42;
+  const nameplateHeight = identityEnd + 28 - NAMEPLATE.y;
+  const photoY = NAMEPLATE.y + nameplateHeight + 27;
   const traitsY = photoY + PHOTO.height + 35;
   const height = traitsY + TRAITS_PANEL_HEIGHT + FRAME.y + 33;
-  return { name, nameFont, job, nameY, jobY, photoY, traitsY, height };
+  return { name, nameFont, job, nameY, jobY, nameplateHeight, photoY, traitsY, height };
 }
 
 function measureBack(ctx, card, minHeight) {
@@ -207,7 +211,7 @@ function measureBack(ctx, card, minHeight) {
     const width = CONTENT.width - inset * 2;
     const headingFont = highlight ? FONT.dopamineHeading : FONT.heading;
     const answerFont = highlight ? FONT.dopamineAnswer : FONT.answer;
-    const answerStep = highlight ? 57 : 55;
+    const answerStep = highlight ? 51 : 48;
     const heading = linesFor(ctx, label, width, headingFont);
     const answer = linesFor(ctx, value, width, answerFont);
     const top = sectionTop;
@@ -231,6 +235,22 @@ function circle(ctx, x, y, radius, color) {
   ctx.fill();
 }
 
+function paintNameplate(ctx, layout) {
+  const { x, y, width, inset } = NAMEPLATE;
+  const height = layout.nameplateHeight;
+  const tint = ctx.createLinearGradient(x, y, x + width, y + height);
+  tint.addColorStop(0, '#ffdfbf');
+  tint.addColorStop(1, '#fff2db');
+  box(ctx, x, y, width, height, 22, tint);
+  ctx.strokeStyle = '#eac096';
+  ctx.lineWidth = 2;
+  rounded(ctx, x, y, width, height, 22);
+  ctx.stroke();
+  box(ctx, x + 14, y + 20, 8, height - 40, 4, '#e7834f');
+  textLines(ctx, layout.name, x + inset, layout.nameY, NAME_STEP, layout.nameFont, INK);
+  textLines(ctx, layout.job, x + inset, layout.jobY, JOB_STEP, FONT.job, '#695446');
+}
+
 function paintTraits(ctx, card, top) {
   const panel = ctx.createLinearGradient(CONTENT.x, top, CONTENT.x + CONTENT.width, top + TRAITS_PANEL_HEIGHT);
   panel.addColorStop(0, '#fff9ed');
@@ -239,11 +259,10 @@ function paintTraits(ctx, card, top) {
   const values = profileTraitValues(card);
   const left = CONTENT.x + 28;
   const right = CONTENT.x + CONTENT.width - 28;
-  textLines(ctx, [PROFILE_FACE_LABELS.front], left, top + 50, 0, FONT.traits, '#7e4228');
   if (!values) {
     ctx.font = FONT.traitEnd;
     const label = '미입력';
-    textLines(ctx, [label], right - ctx.measureText(label).width, top + 50, 0, FONT.traitEnd, '#735847');
+    textLines(ctx, [label], right - ctx.measureText(label).width, top + TRAIT_FIRST_Y, 0, FONT.traitEnd, '#735847');
   }
 
   const trackLeft = left + 11;
@@ -253,7 +272,7 @@ function paintTraits(ctx, card, top) {
   track.addColorStop(.5, '#f7cda7');
   track.addColorStop(1, '#efa77d');
   PROFILE_TRAITS.forEach((trait, index) => {
-    const y = top + 105 + index * 112;
+    const y = top + TRAIT_FIRST_Y + index * TRAIT_ROW_STEP;
     textLines(ctx, [trait.title], left, y, 0, FONT.traitTitle, '#754732');
     ctx.font = FONT.traitEnd;
     const rightLabel = right - ctx.measureText(trait.right).width;
@@ -361,8 +380,7 @@ export async function createProfileImages(card, { drawStrokes }) {
   const backLayout = measureBack(measuring, card, frontLayout.height);
 
   const frontContext = prepareCanvas(front, frontLayout.height);
-  textLines(frontContext, frontLayout.name, CONTENT.x, frontLayout.nameY, NAME_STEP, frontLayout.nameFont, INK);
-  textLines(frontContext, frontLayout.job, CONTENT.x + 2, frontLayout.jobY, JOB_STEP, FONT.job, '#695446');
+  paintNameplate(frontContext, frontLayout);
   paintScene(frontContext, card, photo, island, drawStrokes, frontLayout.photoY);
   paintTraits(frontContext, card, frontLayout.traitsY);
   frontContext.restore();

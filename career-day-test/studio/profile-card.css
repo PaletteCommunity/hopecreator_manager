@@ -7,9 +7,9 @@
 }
 @font-face {
   font-family: HCAnswerRound;
-  src: url('./assets/fonts/nanum-square-round-regular.woff2') format('woff2');
+  src: url('./assets/fonts/nanum-square-round-bold.woff2') format('woff2');
   font-style: normal;
-  font-weight: 400;
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -89,6 +89,21 @@
 }
 #hc-root #profile-card .card-face[hidden] { display: none; }
 #hc-root #profile-card .face-heading { margin: 0 0 11px; }
+#hc-root #profile-card .card-front > .face-heading {
+  position: relative;
+  padding: 10px 14px 10px 21px;
+  border: 1px solid #eac096;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ffdfbf, #fff2db);
+}
+#hc-root #profile-card .card-front > .face-heading::before {
+  position: absolute;
+  inset: 8px auto 8px 7px;
+  width: 4px;
+  border-radius: 99px;
+  background: #e7834f;
+  content: '';
+}
 #hc-root #profile-card .face-name {
   margin: 0;
   color: #243b31;
@@ -261,8 +276,9 @@
 }
 
 #hc-root #profile-card .card-back > .face-heading {
-  padding-bottom: 10px;
-  border-bottom: 1px solid #e3d0ad;
+  padding: 11px 14px 12px;
+  border-radius: 11px;
+  background: linear-gradient(140deg, #eef1d8, #b9e1d6);
 }
 #hc-root #profile-card .face-kicker {
   margin: 0 0 5px;
@@ -289,13 +305,15 @@
 #hc-root #profile-card .story-text {
   margin: 0;
   color: #28372e;
-  font: 400 16px/1.55 HCAnswerRound, HCProfileBody, var(--font-body);
+  font: 700 15px/1.4 HCAnswerRound, HCProfileBody, var(--font-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-#hc-root #editor .resume-section textarea {
+#hc-root #editor #profile-form .resume-section textarea {
   font-family: HCAnswerRound, HCProfileBody, var(--font-body);
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
 }
 @media (min-width: 560px) {
   #hc-root #editor .resume-traits .trait-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
