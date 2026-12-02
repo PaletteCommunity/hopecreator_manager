@@ -22,7 +22,7 @@ const CONTENT = { x: 72, width: 856 };
 const SCENE_HEIGHT = 420;
 const CHARACTER_SIZE = 394;
 const ISLAND_HEIGHT_RATIO = 1040 / 1600;
-const islandUrl = new URL('./assets/island.svg', import.meta.url).href;
+const islandUrl = new URL('./assets/report-island.svg', import.meta.url).href;
 let islandImage;
 const SECTION = {
   aspiration: { title: '요즘의 몰입', label: '#983f27', dot: '#d47752' },
