@@ -1,35 +1,34 @@
 // The on-screen preview and the downloaded PNG use this same measured layout.
-import { CARD_VERSION, profileSections } from './profile-contract.js?v=concern-last-1';
+import { CARD_VERSION, GROUPS, isGroup, LEGACY_LABELS, profileSections, QUESTIONS } from './profile-contract.js?v=concern-last-1';
 import { drawFallbackAvatar } from './avatar-art.js';
 
 const SYSTEM = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const DISPLAY = 'HCDisplay, ' + SYSTEM;
 const BODY = 'HCProfileBody, ' + SYSTEM;
+const NAME_SIZE = 73;
+const nameFontAt = size => `800 ${size}px ${DISPLAY}`;
 const FONT = {
-  name: '800 80px ' + DISPLAY,
-  job: '500 34px ' + BODY,
-  heading: '800 34px ' + DISPLAY,
-  answer: '500 39px ' + BODY,
-  dopamine: '500 39px ' + BODY,
+  job: '500 32px ' + BODY,
+  group: '800 36px ' + DISPLAY,
+  heading: '800 31px ' + DISPLAY,
+  answer: '500 38px ' + BODY,
 };
-const PAPER = '#fffdfa';
-const INK = '#302925';
-const SURROUND = '#f1e7de';
+const INK = '#28372e';
+const SURROUND = '#e9ddc8';
 const EXPORT_WIDTH = 1000;
 const SAFE_CANVAS_HEIGHT = 4096;
-const FRAME = { x: 28, y: 28, width: 944, radius: 42 };
-const CONTENT = { x: 72, width: 856 };
-const SCENE_HEIGHT = 420;
-const CHARACTER_SIZE = 394;
+const FRAME = { x: 30, y: 30, width: 940, radius: 20 };
+const PHOTO = { x: 68, y: 67, width: 864, height: 448, mat: 14 };
+const CONTENT = { x: 83, width: 834 };
+const CHARACTER_SIZE = 400;
+const STAMP_SIZE = 101;
+const NAME_STEP = 77;
+const JOB_STEP = 42;
+const HEADING_STEP = 39;
+const ANSWER_STEP = 53;
 const ISLAND_HEIGHT_RATIO = 1040 / 1600;
 const islandUrl = new URL('./assets/report-island.svg', import.meta.url).href;
 let islandImage;
-const SECTION = {
-  aspiration: { title: '요즘의 몰입', label: '#983f27', dot: '#d47752' },
-  current: { title: '2026년의 성장 경험', label: '#8b451d', dot: '#e0783f', background: '#fff1e3' },
-  bucket: { title: '2027년 진로 버킷리스트', label: '#665482', dot: '#a28bbd' },
-  concern: { title: '함께 나누고 싶은 진로 고민', label: '#3c625b', dot: '#6c9e8d', background: '#eaf5ef' },
-};
 const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ko', { granularity: 'grapheme' }) : null;
 
 function rounded(ctx, x, y, width, height, radius) {
@@ -130,22 +129,28 @@ function paintPhoto(ctx, photo, x, y, size) {
   ctx.drawImage(photo, left, top, cropWidth, cropHeight, x + (size - w) / 2, y + (size - h) / 2, w, h);
 }
 
-function paintScene(ctx, card, photo, island, drawStrokes, sceneY) {
+function paintScene(ctx, card, photo, island, drawStrokes) {
+  const sceneX = PHOTO.x + PHOTO.mat;
+  const sceneY = PHOTO.y + PHOTO.mat;
+  const sceneWidth = PHOTO.width - PHOTO.mat * 2;
+  const sceneHeight = PHOTO.height - PHOTO.mat * 2;
+  box(ctx, PHOTO.x - 2, PHOTO.y + 7, PHOTO.width + 4, PHOTO.height, 5, '#dfc8a1');
+  box(ctx, PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height, 5, '#fffdf3');
   ctx.save();
-  rounded(ctx, CONTENT.x, sceneY, CONTENT.width, SCENE_HEIGHT, 23);
+  rounded(ctx, sceneX, sceneY, sceneWidth, sceneHeight, 2);
   ctx.clip();
-  const sky = ctx.createLinearGradient(0, sceneY, 0, sceneY + SCENE_HEIGHT);
+  const sky = ctx.createLinearGradient(0, sceneY, 0, sceneY + sceneHeight);
   sky.addColorStop(0, '#c3edfa');
   sky.addColorStop(1, '#b9edf4');
   ctx.fillStyle = sky;
-  ctx.fillRect(CONTENT.x, sceneY, CONTENT.width, SCENE_HEIGHT);
+  ctx.fillRect(sceneX, sceneY, sceneWidth, sceneHeight);
   if (island) {
-    const mapHeight = CONTENT.width * ISLAND_HEIGHT_RATIO;
-    const offset = (mapHeight - SCENE_HEIGHT) * .43;
-    ctx.drawImage(island, CONTENT.x, sceneY - offset, CONTENT.width, mapHeight);
+    const mapHeight = sceneWidth * ISLAND_HEIGHT_RATIO;
+    const offset = (mapHeight - sceneHeight) * .43;
+    ctx.drawImage(island, sceneX, sceneY - offset, sceneWidth, mapHeight);
   }
-  const x = CONTENT.x + (CONTENT.width - CHARACTER_SIZE) / 2;
-  const y = sceneY + (SCENE_HEIGHT - CHARACTER_SIZE) / 2;
+  const x = sceneX + (sceneWidth - CHARACTER_SIZE) / 2;
+  const y = sceneY + (sceneHeight - CHARACTER_SIZE) / 2;
   if (card.strokes?.length) drawStrokes(ctx, card.strokes, CHARACTER_SIZE, x, y);
   else if (photo) paintPhoto(ctx, photo, x, y, CHARACTER_SIZE);
   else drawFallbackAvatar(ctx, card, CHARACTER_SIZE, x, y);
@@ -161,56 +166,68 @@ function textLines(ctx, lines, x, y, spacing, font, color) {
 }
 
 function measure(ctx, card) {
-  const name = linesFor(ctx, card.name, CONTENT.width, FONT.name);
-  const job = card.jobInterest?.trim() ? linesFor(ctx, card.jobInterest, CONTENT.width, FONT.job) : [];
-  const dopamine = card.dopamine?.trim() ? linesFor(ctx, card.dopamine, 552, FONT.dopamine) : [];
-  const titleY = FRAME.y + 87;
-  const nameEnd = titleY + (name.length - 1) * 88;
-  const jobY = nameEnd + 51;
-  const sceneY = job.length ? jobY + (job.length - 1) * 45 + 28 : nameEnd + 32;
-  const dopamineY = sceneY + SCENE_HEIGHT + 16;
-  const dopamineHeight = dopamine.length ? 36 + dopamine.length * 51 : 0;
-  const heroEnd = dopamineY + dopamineHeight + 28;
-  const current = card.profileVersion === CARD_VERSION;
-  const sections = profileSections(card).map(section => {
-    const theme = SECTION[section.kind];
-    const heading = linesFor(ctx, current ? theme.title : section.label, CONTENT.width - 72, FONT.heading);
-    const answer = linesFor(ctx, section.value, CONTENT.width - 72, FONT.answer);
-    const height = 22 + heading.length * 43 + 8 + answer.length * 55 + 16;
-    return { theme, heading, answer, height };
+  const group = isGroup(card.group) ? card.group : '';
+  const identityWidth = CONTENT.width - (group ? STAMP_SIZE + 29 : 0);
+  ctx.font = nameFontAt(NAME_SIZE);
+  const longestNameLine = Math.max(1, ...String(card.name ?? '').split(/\r\n?|\n/u).map(line => ctx.measureText(line).width));
+  const nameSize = Math.max(58, Math.min(NAME_SIZE, Math.floor(NAME_SIZE * identityWidth / longestNameLine)));
+  const nameFont = nameFontAt(nameSize);
+  const name = linesFor(ctx, card.name, identityWidth, nameFont);
+  const job = card.jobInterest?.trim() ? linesFor(ctx, card.jobInterest, identityWidth, FONT.job) : [];
+  const identityTop = PHOTO.y + PHOTO.height + 40;
+  const nameY = identityTop + 68;
+  const nameEnd = nameY + (name.length - 1) * NAME_STEP;
+  const jobY = nameEnd + 45;
+  const identityEnd = job.length ? jobY + (job.length - 1) * JOB_STEP : nameEnd;
+  const dividerY = Math.max(identityEnd + 35, identityTop + (group ? STAMP_SIZE + 23 : 0));
+  const questions = profileSections(card);
+  if (card.dopamine?.trim()) {
+    const labels = card.profileVersion === CARD_VERSION ? QUESTIONS : LEGACY_LABELS;
+    questions.unshift({ label: labels.dopamine, value: card.dopamine });
+  }
+  let sectionTop = dividerY + 32;
+  const sections = questions.map(({ label, value }) => {
+    const heading = linesFor(ctx, label, CONTENT.width, FONT.heading);
+    const answer = linesFor(ctx, value, CONTENT.width, FONT.answer);
+    const headingY = sectionTop + 30;
+    const answerY = headingY + (heading.length - 1) * HEADING_STEP + 55;
+    const end = answerY + (answer.length - 1) * ANSWER_STEP;
+    sectionTop = end + 49;
+    return { heading, answer, headingY, answerY, end };
   });
-  const bodyStart = heroEnd + 19;
-  const height = bodyStart + sections.reduce((sum, section) => sum + section.height + 10, 0) + FRAME.y + 23;
-  return { name, job, dopamine, titleY, jobY, sceneY, dopamineY, dopamineHeight, heroEnd, sections, bodyStart, height };
+  const height = sectionTop + FRAME.y + 7;
+  return { name, nameFont, job, group, identityTop, nameY, jobY, dividerY, sections, height };
 }
 
-function paintHero(ctx, card, photo, island, drawStrokes, layout) {
-  const { titleY, jobY, name, job, sceneY, dopamine, dopamineY, dopamineHeight, heroEnd } = layout;
-  const gradient = ctx.createLinearGradient(0, FRAME.y, 0, heroEnd);
-  gradient.addColorStop(0, '#ffead9');
-  gradient.addColorStop(1, '#fff6ec');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(FRAME.x, FRAME.y, FRAME.width, heroEnd - FRAME.y);
-
-  textLines(ctx, name, CONTENT.x, titleY, 88, FONT.name, INK);
-  textLines(ctx, job, CONTENT.x + 2, jobY, 45, FONT.job, '#6b5348');
-  paintScene(ctx, card, photo, island, drawStrokes, sceneY);
-
-  if (dopamineHeight) {
-    box(ctx, CONTENT.x, dopamineY, CONTENT.width, dopamineHeight, 21, '#ffdfbf');
-    textLines(ctx, ['요즘 나의 도파민'], CONTENT.x + 23, dopamineY + 51, 1, FONT.heading, '#8e4627');
-    textLines(ctx, dopamine, CONTENT.x + 280, dopamineY + 52, 51, FONT.dopamine, INK);
+function paintIdentity(ctx, { name, nameFont, job, group, identityTop, nameY, jobY, dividerY }) {
+  textLines(ctx, name, CONTENT.x, nameY, NAME_STEP, nameFont, INK);
+  textLines(ctx, job, CONTENT.x + 2, jobY, JOB_STEP, FONT.job, '#695446');
+  if (group) {
+    const x = CONTENT.x + CONTENT.width - STAMP_SIZE;
+    box(ctx, x, identityTop, STAMP_SIZE, STAMP_SIZE, 4, '#fffdf1');
+    box(ctx, x + 10, identityTop + 10, STAMP_SIZE - 20, STAMP_SIZE - 20, 2, GROUPS[group]);
+    ctx.save();
+    ctx.strokeStyle = '#ae875e';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([2, 5]);
+    ctx.strokeRect(x + 3, identityTop + 3, STAMP_SIZE - 6, STAMP_SIZE - 6);
+    ctx.restore();
+    ctx.font = FONT.group;
+    ctx.fillStyle = INK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(group + '조', x + STAMP_SIZE / 2, identityTop + STAMP_SIZE / 2);
   }
+  ctx.fillStyle = '#c9a779';
+  ctx.fillRect(CONTENT.x, dividerY, CONTENT.width, 2);
 }
 
 function paintSections(ctx, layout) {
-  let top = layout.bodyStart;
-  for (const { theme, heading, answer, height } of layout.sections) {
-    if (theme.background) box(ctx, CONTENT.x, top, CONTENT.width, height, 22, theme.background);
-    box(ctx, CONTENT.x + 17, top + 32, 7, 22, 3.5, theme.dot);
-    textLines(ctx, heading, CONTENT.x + 37, top + 53, 43, FONT.heading, theme.label);
-    textLines(ctx, answer, CONTENT.x + 37, top + 64 + heading.length * 43, 55, FONT.answer, INK);
-    top += height + 10;
+  for (const { heading, answer, headingY, answerY, end } of layout.sections) {
+    textLines(ctx, heading, CONTENT.x, headingY, HEADING_STEP, FONT.heading, '#88523c');
+    textLines(ctx, answer, CONTENT.x, answerY, ANSWER_STEP, FONT.answer, INK);
+    ctx.fillStyle = '#dcc39c';
+    ctx.fillRect(CONTENT.x, end + 23, CONTENT.width, 1.5);
   }
 }
 
@@ -218,7 +235,7 @@ function paintSections(ctx, layout) {
 export async function createProfileImage(card, { drawStrokes }) {
   if (document.fonts) {
     await Promise.all([
-      document.fonts.load(FONT.heading, '결과 카드 나의 성장 경험').catch(() => {}),
+      document.fonts.load(FONT.heading, '나의 성장 경험 조').catch(() => {}),
       document.fonts.load(FONT.answer, card.experience || '자기소개 카드').catch(() => {}),
     ]);
   }
@@ -236,13 +253,23 @@ export async function createProfileImage(card, { drawStrokes }) {
   ctx.scale(scale, scale);
   ctx.fillStyle = SURROUND;
   ctx.fillRect(0, 0, canvas.width / scale, canvas.height / scale);
-  ctx.save();
   const frameHeight = layout.height - FRAME.y * 2;
+  box(ctx, FRAME.x + 2, FRAME.y + 8, FRAME.width, frameHeight, FRAME.radius, '#d3bea0');
+  ctx.save();
   rounded(ctx, FRAME.x, FRAME.y, FRAME.width, frameHeight, FRAME.radius);
   ctx.clip();
-  ctx.fillStyle = PAPER;
+  const paper = ctx.createLinearGradient(FRAME.x, FRAME.y, FRAME.x + FRAME.width, FRAME.y + 480);
+  paper.addColorStop(0, '#f4e5c9');
+  paper.addColorStop(.42, '#fff5df');
+  paper.addColorStop(1, '#fff9ec');
+  ctx.fillStyle = paper;
   ctx.fillRect(FRAME.x, FRAME.y, FRAME.width, frameHeight);
-  paintHero(ctx, card, photo, island, drawStrokes, layout);
+  ctx.strokeStyle = '#d7bd97';
+  ctx.lineWidth = 2;
+  rounded(ctx, FRAME.x + 12, FRAME.y + 12, FRAME.width - 24, frameHeight - 24, FRAME.radius - 6);
+  ctx.stroke();
+  paintScene(ctx, card, photo, island, drawStrokes);
+  paintIdentity(ctx, layout);
   paintSections(ctx, layout);
   ctx.restore();
   return canvas;
