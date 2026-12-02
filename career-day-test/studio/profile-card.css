@@ -5,6 +5,13 @@
   font-weight: 500;
   font-display: swap;
 }
+@font-face {
+  font-family: HCAnswerRound;
+  src: url('./assets/fonts/nanum-square-round-regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 
 /* The card is the content. The surrounding controls stay outside its reading area. */
 #hc-root #profile-dialog[open]{display:flex;flex-direction:column;width:min(500px,calc(100vw - 24px));max-width:500px;height:auto;max-height:calc(100dvh - 24px);margin:auto;padding:12px;border:1px solid transparent;border-radius:24px;background:transparent;color:#292a2d;box-shadow:none;overflow:hidden;isolation:isolate}
@@ -25,16 +32,35 @@
 }
 #hc-root #close-profile { justify-self: end; }
 #hc-root #profile-turn {
-  min-height: 44px;
-  padding: 7px 18px;
-  border: 1px solid #a8c9bd;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 51px;
+  min-height: 46px;
+  padding: 2px;
+  border: 1px solid #e2c3a9;
   border-radius: 999px;
-  background: #e9f4ec;
-  color: #254e44;
-  font: 800 15px/1.2 var(--font-display);
-  white-space: nowrap;
+  background: #fff7eb;
+  color: #9e532e;
 }
-#hc-root #profile-turn:hover { background: #dcefe3; }
+#hc-root #profile-turn:hover { background: #ffe9d7; }
+#hc-root #profile-turn svg {
+  display: block;
+  width: 27px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#hc-root #profile-turn .turn-rear { stroke: #c78054; }
+#hc-root #profile-turn[data-side="back"] svg { transform: scaleX(-1); }
+#hc-root #profile-turn .turn-dots { display: flex; align-items: center; gap: 3px; }
+#hc-root #profile-turn .turn-dots i { width: 4px; height: 4px; border-radius: 999px; background: #d7b59c; }
+#hc-root #profile-turn[data-side="front"] .turn-dots i:first-child,
+#hc-root #profile-turn[data-side="back"] .turn-dots i:last-child { width: 10px; background: #dd763c; }
 #hc-root :is(#profile-turn, .trait-range, .image-save-tabs button):focus-visible {
   outline: 2px solid #28695b;
   outline-offset: 2px;
@@ -110,9 +136,9 @@
 #hc-root .face-traits {
   min-width: 0;
   padding: 8px 12px 11px;
-  border: 1px solid #c4dbcf;
+  border: 1px solid #ecd1ad;
   border-radius: 13px;
-  background: linear-gradient(145deg, #fffaf0 8%, #ecf4e9 100%);
+  background: linear-gradient(145deg, #fffaf0 8%, #fff0dc 100%);
 }
 #hc-root .face-traits { margin-top: 13px; }
 #hc-root :is(.traits-heading,.resume-traits legend,.resume-side-title) {
@@ -120,7 +146,15 @@
   color: #285749;
   font: 800 17px/1.25 var(--font-display);
 }
-#hc-root .traits-heading { margin: 2px 0 7px; }
+#hc-root .traits-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 0 7px;
+  color: #7e4228;
+}
+#hc-root .trait-state { font: 500 12px/1.2 HCProfileBody, var(--font-body); color: #735847; }
 #hc-root #editor .resume-traits { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
 #hc-root #editor .resume-traits legend { padding: 0 0 1px; }
 #hc-root #editor .resume-side-title { margin: 18px 0 4px; }
@@ -129,7 +163,7 @@
 #hc-root .trait-title {
   display: block;
   margin: 0 0 3px;
-  color: #294e42;
+  color: #754732;
   font: 800 13px/1.25 var(--font-display);
   overflow-wrap: anywhere;
 }
@@ -137,7 +171,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  color: #4e6256;
+  color: #695347;
   font: 500 12px/1.25 HCProfileBody, var(--font-body);
   word-break: keep-all;
   overflow-wrap: anywhere;
@@ -152,15 +186,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 7px;
+  height: 9px;
   transform: translateY(-50%);
   border-radius: 999px;
-  background: var(--trait-gradient, linear-gradient(90deg, #efcea6, #eee4cb 50%, #acd9d1));
+  background: linear-gradient(90deg, #f7ddbc, #f7cda7 50%, #efa77d);
 }
 #hc-root .trait-tick {
-  flex: 0 0 4px;
-  width: 4px;
-  height: 4px;
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #ffffffd9;
 }
@@ -169,11 +203,6 @@
   top: 50%;
   left: var(--trait-position);
   transform: translate(-50%, -50%);
-}
-#hc-root #editor .resume-traits {
-  --trait-gradient: linear-gradient(90deg, #e8ceb5, #f4dec6 50%, #edb98d);
-  --trait-thumb: #c16a37;
-  --trait-thumb-edge: #9e5028;
 }
 #hc-root #editor :is(.resume-traits legend,.resume-side-title) { color: #694a36; }
 #hc-root #editor .resume-traits .trait-list { gap: 0; }
@@ -184,12 +213,12 @@
 #hc-root #editor .resume-traits :is(.trait-ends,.trait-rail) { margin-inline: 8px; }
 #hc-root #editor .resume-traits .trait-ends { margin-top: 5px; color: #6d594a; }
 #hc-root .trait-marker {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border: 2px solid #fffdf5;
   border-radius: 50%;
-  background: var(--trait-thumb, #397968);
-  box-shadow: 0 0 0 1px var(--trait-thumb-edge, #2e6254), 0 2px 4px #2f504839;
+  background: #e1743a;
+  box-shadow: 0 0 0 1px #ad572e, 0 2px 4px #75472c3d;
 }
 #hc-root #editor input.trait-range {
   position: absolute;
@@ -217,8 +246,8 @@
   height: 18px;
   border: 2px solid #fffdf5;
   border-radius: 50%;
-  background: var(--trait-thumb, #397968);
-  box-shadow: 0 0 0 1px var(--trait-thumb-edge, #2e6254), 0 2px 4px #2f504839;
+  background: #e1743a;
+  box-shadow: 0 0 0 1px #ad572e, 0 2px 4px #75472c3d;
 }
 #hc-root input.trait-range::-moz-range-track { height: 18px; background: transparent; }
 #hc-root input.trait-range::-moz-range-thumb {
@@ -227,13 +256,18 @@
   height: 18px;
   border: 2px solid #fffdf5;
   border-radius: 50%;
-  background: var(--trait-thumb, #397968);
-  box-shadow: 0 0 0 1px var(--trait-thumb-edge, #2e6254), 0 2px 4px #2f504839;
+  background: #e1743a;
+  box-shadow: 0 0 0 1px #ad572e, 0 2px 4px #75472c3d;
 }
 
 #hc-root #profile-card .card-back > .face-heading {
   padding-bottom: 10px;
   border-bottom: 1px solid #e3d0ad;
+}
+#hc-root #profile-card .face-kicker {
+  margin: 0 0 5px;
+  color: #35675a;
+  font: 800 14px/1.2 var(--font-display);
 }
 #hc-root #profile-card .card-body { display: grid; margin: 0; gap: 0; }
 #hc-root #profile-card .story-block { min-width: 0; margin: 0; padding: 10px 0; }
@@ -255,9 +289,13 @@
 #hc-root #profile-card .story-text {
   margin: 0;
   color: #28372e;
-  font: 500 16px/1.48 HCProfileBody, var(--font-body);
+  font: 400 16px/1.55 HCAnswerRound, HCProfileBody, var(--font-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+#hc-root #editor .resume-section textarea {
+  font-family: HCAnswerRound, HCProfileBody, var(--font-body);
+  font-weight: 400;
 }
 @media (min-width: 560px) {
   #hc-root #editor .resume-traits .trait-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }

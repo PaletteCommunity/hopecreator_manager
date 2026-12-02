@@ -2,12 +2,12 @@ import * as islandApi from './api-client.js?v=card-faces-1';
 import { subscribeLive, liveConnected } from './live-client.js?v=career-2027-1';
 import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
-import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_TRAITS, TRAIT_MAX, profileSections } from './profile-contract.js?v=card-faces-1';
+import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_FACE_LABELS, PROFILE_TRAITS, TRAIT_MAX, profileSections, profileTraitValues } from './profile-contract.js?v=card-lift-1';
 import { createPhotoCropper } from './photo-crop.js';
 import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=eyes-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
 import { makeWalker, stepWorld } from './island-motion.js';
-import { createImageSaver } from './image-save.js?v=card-faces-1';
+import { createImageSaver } from './image-save.js?v=card-lift-1';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
 import { createOnboarding } from './onboarding.js?v=unlocked-avatar-1';
@@ -408,8 +408,9 @@ function makeProfileFront(card) {
   const scene = el('div', 'face-scene');
   scene.append(portrait(card, drawProfileStrokes));
   const traits = el('section', 'face-traits');
-  const values = hasProfileTraits(card.traits) ? card.traits : null;
-  const traitHeader = el('h3', 'traits-heading', values ? '성향' : '성향 · 미입력');
+  const values = profileTraitValues(card);
+  const traitHeader = el('h3', 'traits-heading', PROFILE_FACE_LABELS.front);
+  if (!values) traitHeader.append(el('small', 'trait-state', '미입력'));
   const list = el('div', 'trait-list');
   PROFILE_TRAITS.forEach((trait, index) => {
     const { row, rail, track } = traitRow(trait, 'h4');
@@ -433,24 +434,34 @@ function makeProfileBack(card) {
   back.id = 'profile-back';
   back.setAttribute('aria-label', '카드 뒷면');
   const header = el('header', 'face-heading');
-  header.append(el('h2', 'face-name', card.name));
+  header.append(el('p', 'face-kicker', PROFILE_FACE_LABELS.back), el('h2', 'face-name', card.name));
   const body = el('div', 'card-body');
   for (const section of profileSections(card)) profileBlock(body, section.kind, section.label, section.value);
   back.append(header, body);
   return back;
 }
 
+let profileMotion;
+function animateProfile(keyframes, duration, easing) {
+  profileMotion?.cancel();
+  if (!reducedMotion.matches) {
+    profileMotion = $('profile-card').animate?.(keyframes, { duration, easing });
+  }
+}
+
 function setProfileFace(back, animate = false) {
   $('profile-front').hidden = back;
   $('profile-back').hidden = !back;
-  $('profile-turn').textContent = back ? '앞면 보기' : '뒷면 보기';
+  const turn = $('profile-turn');
+  turn.setAttribute('aria-label', back ? '앞면 보기' : '뒷면 보기');
+  turn.dataset.side = back ? 'back' : 'front';
   $('profile-viewport').setAttribute('aria-label', back ? '카드 뒷면' : '카드 앞면');
   $('profile-viewport').scrollTop = 0;
-  if (animate && !reducedMotion.matches) {
-    $('profile-card').animate?.([
+  if (animate) {
+    animateProfile([
       { opacity: .35, transform: `perspective(900px) rotateY(${back ? 17 : -17}deg) scale(.98)` },
       { opacity: 1, transform: 'none' },
-    ], { duration: 220, easing: 'ease-out' });
+    ], 220, 'ease-out');
   }
   positionReactions();
 }
@@ -471,6 +482,10 @@ function openProfile(card) {
   $('reaction-stage').replaceChildren();
   showDialog($('profile-dialog'));
   setProfileFace(false);
+  animateProfile([
+    { opacity: .3, transform: 'translateY(18px) rotate(-2deg) scale(.97)' },
+    { opacity: 1, transform: 'none' },
+  ], 250, 'cubic-bezier(.2,.8,.25,1)');
   startReactions(card);
 }
 function closeProfile() { if ($('profile-dialog').open) $('profile-dialog').close(); stopReactions(); }

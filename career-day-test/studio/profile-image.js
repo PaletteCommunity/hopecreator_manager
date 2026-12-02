@@ -1,18 +1,20 @@
 // The on-screen preview and the downloaded PNG use this same measured layout.
-import { hasProfileTraits, PROFILE_TRAITS, profileSections, TRAIT_MAX } from './profile-contract.js?v=card-faces-1';
+import { profileTraitValues, PROFILE_FACE_LABELS, PROFILE_TRAITS, profileSections, TRAIT_MAX } from './profile-contract.js?v=card-lift-1';
 import { drawFallbackAvatar } from './avatar-art.js';
 
 const SYSTEM = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const DISPLAY = 'HCDisplay, ' + SYSTEM;
 const BODY = 'HCProfileBody, ' + SYSTEM;
+const ANSWERS = 'HCAnswerRound, ' + BODY;
 const NAME_SIZE = 104;
 const nameFontAt = size => `800 ${size}px ${DISPLAY}`;
 const FONT = {
   job: '500 44px ' + BODY,
   heading: '800 32px ' + DISPLAY,
-  answer: '500 40px ' + BODY,
+  answer: '400 40px ' + ANSWERS,
   dopamineHeading: '800 33px ' + DISPLAY,
-  dopamineAnswer: '500 42px ' + BODY,
+  dopamineAnswer: '400 42px ' + ANSWERS,
+  faceLabel: '800 32px ' + DISPLAY,
   traits: '800 40px ' + DISPLAY,
   traitTitle: '800 30px ' + DISPLAY,
   traitEnd: '500 27px ' + BODY,
@@ -30,6 +32,10 @@ const JOB_STEP = 55;
 const HEADING_STEP = 42;
 const BACK_NAME_STEP = 84;
 const TRAITS_PANEL_HEIGHT = 101 + PROFILE_TRAITS.length * 112;
+const BACK_HIGHLIGHTS = {
+  dopamine: { background: '#ffefda', label: '#895132' },
+  concern: { background: '#e4f1ea', label: '#35675a' },
+};
 const ISLAND_HEIGHT_RATIO = 1040 / 1600;
 const islandUrl = new URL('./assets/report-island.svg', import.meta.url).href;
 let islandImage;
@@ -192,11 +198,11 @@ function measureFront(ctx, card) {
 
 function measureBack(ctx, card, minHeight) {
   const { name, nameFont } = measureName(ctx, card, 77);
-  const nameY = FRAME.y + 111;
-  const lineY = nameY + (name.length - 1) * BACK_NAME_STEP + 33;
-  let sectionTop = lineY + 36;
+  const nameY = FRAME.y + 155;
+  const headerBottom = nameY + (name.length - 1) * BACK_NAME_STEP + 38;
+  let sectionTop = headerBottom + 32;
   const sections = profileSections(card).map(({ kind, label, value }) => {
-    const highlight = kind === 'dopamine';
+    const highlight = BACK_HIGHLIGHTS[kind];
     const inset = highlight ? 27 : 0;
     const width = CONTENT.width - inset * 2;
     const headingFont = highlight ? FONT.dopamineHeading : FONT.heading;
@@ -215,7 +221,7 @@ function measureBack(ctx, card, minHeight) {
   const requiredHeight = sectionTop + FRAME.y + 19;
   const height = Math.max(minHeight, requiredHeight);
   const extraGap = Math.min(36, Math.floor((height - requiredHeight) / Math.max(1, sections.length - 1)));
-  return { name, nameFont, nameY, lineY, sections, height, extraGap };
+  return { name, nameFont, nameY, headerBottom, sections, height, extraGap };
 }
 
 function circle(ctx, x, y, radius, color) {
@@ -227,52 +233,84 @@ function circle(ctx, x, y, radius, color) {
 
 function paintTraits(ctx, card, top) {
   const panel = ctx.createLinearGradient(CONTENT.x, top, CONTENT.x + CONTENT.width, top + TRAITS_PANEL_HEIGHT);
-  panel.addColorStop(0, '#fff9eb');
-  panel.addColorStop(1, '#eaf5ec');
+  panel.addColorStop(0, '#fff9ed');
+  panel.addColorStop(1, '#ffedd7');
   box(ctx, CONTENT.x, top, CONTENT.width, TRAITS_PANEL_HEIGHT, 22, panel);
-  const values = hasProfileTraits(card.traits) ? card.traits : null;
+  const values = profileTraitValues(card);
   const left = CONTENT.x + 28;
   const right = CONTENT.x + CONTENT.width - 28;
-  textLines(ctx, [values ? '성향' : '성향 · 미입력'], left, top + 50, 0, FONT.traits, '#285749');
+  textLines(ctx, [PROFILE_FACE_LABELS.front], left, top + 50, 0, FONT.traits, '#7e4228');
+  if (!values) {
+    ctx.font = FONT.traitEnd;
+    const label = '미입력';
+    textLines(ctx, [label], right - ctx.measureText(label).width, top + 50, 0, FONT.traitEnd, '#735847');
+  }
 
   const trackLeft = left + 11;
   const trackWidth = right - 11 - trackLeft;
   const track = ctx.createLinearGradient(trackLeft, 0, trackLeft + trackWidth, 0);
-  track.addColorStop(0, '#efcea6');
-  track.addColorStop(.5, '#eee4cb');
-  track.addColorStop(1, '#acd9d1');
+  track.addColorStop(0, '#f7ddbc');
+  track.addColorStop(.5, '#f7cda7');
+  track.addColorStop(1, '#efa77d');
   PROFILE_TRAITS.forEach((trait, index) => {
     const y = top + 105 + index * 112;
-    textLines(ctx, [trait.title], left, y, 0, FONT.traitTitle, '#294e42');
+    textLines(ctx, [trait.title], left, y, 0, FONT.traitTitle, '#754732');
     ctx.font = FONT.traitEnd;
     const rightLabel = right - ctx.measureText(trait.right).width;
-    textLines(ctx, [trait.left], left, y + 39, 0, FONT.traitEnd, '#4e6256');
-    textLines(ctx, [trait.right], rightLabel, y + 39, 0, FONT.traitEnd, '#4e6256');
+    textLines(ctx, [trait.left], left, y + 39, 0, FONT.traitEnd, '#695347');
+    textLines(ctx, [trait.right], rightLabel, y + 39, 0, FONT.traitEnd, '#695347');
     const railY = y + 64;
-    box(ctx, trackLeft, railY - 7, trackWidth, 14, 7, track);
+    box(ctx, trackLeft, railY - 10, trackWidth, 20, 10, track);
     for (let tick = 0; tick <= TRAIT_MAX; tick++) {
-      circle(ctx, trackLeft + trackWidth * tick / TRAIT_MAX, railY, 4, '#fffcf2');
+      circle(ctx, trackLeft + trackWidth * tick / TRAIT_MAX, railY, 5, '#fffcf2');
     }
     if (values) {
       const marker = trackLeft + trackWidth * values[index] / TRAIT_MAX;
-      circle(ctx, marker, railY, 20, '#2e6254');
-      circle(ctx, marker, railY, 18, '#fffdf5');
-      circle(ctx, marker, railY, 13, '#397968');
+      circle(ctx, marker, railY, 21, '#ad572e');
+      circle(ctx, marker, railY, 19, '#fffdf5');
+      circle(ctx, marker, railY, 14, '#e1743a');
     }
   });
+}
+
+function paintBackHeader(ctx, layout) {
+  const x = FRAME.x + 14;
+  const y = FRAME.y + 14;
+  const width = FRAME.width - 28;
+  const height = layout.headerBottom - y;
+  const sky = ctx.createLinearGradient(x, y, x + width, y + height);
+  sky.addColorStop(0, '#eef1d8');
+  sky.addColorStop(1, '#b9e1d6');
+  ctx.save();
+  rounded(ctx, x, y, width, height, 14);
+  ctx.clip();
+  ctx.fillStyle = sky;
+  ctx.fillRect(x, y, width, height);
+  ctx.strokeStyle = '#fffdf38c';
+  ctx.lineWidth = 4;
+  for (const offset of [0, 23, 46]) {
+    const line = layout.headerBottom - 62 + offset;
+    ctx.beginPath();
+    ctx.moveTo(677, line);
+    ctx.bezierCurveTo(759, line - 67, 819, line + 30, 966, line - 39);
+    ctx.stroke();
+  }
+  ctx.restore();
+  textLines(ctx, [PROFILE_FACE_LABELS.back], CONTENT.x, FRAME.y + 77, 0, FONT.faceLabel, '#35675a');
+  textLines(ctx, layout.name, CONTENT.x, layout.nameY, BACK_NAME_STEP, layout.nameFont, '#274637');
 }
 
 function paintSections(ctx, { sections, extraGap }) {
   let offset = 0;
   for (const { highlight, inset, top, bottom, heading, headingY, headingFont, answer, answerY, answerFont, answerStep } of sections) {
     if (highlight) {
-      box(ctx, CONTENT.x, top + offset, CONTENT.width, bottom - top, 15, '#f7dfbf');
+      box(ctx, CONTENT.x, top + offset, CONTENT.width, bottom - top, 18, highlight.background);
     } else {
-      ctx.fillStyle = '#dcc39c';
+      ctx.fillStyle = '#dddac9';
       ctx.fillRect(CONTENT.x, bottom + offset, CONTENT.width, 1.5);
     }
     const x = CONTENT.x + inset;
-    textLines(ctx, heading, x, headingY + offset, HEADING_STEP, headingFont, '#88523c');
+    textLines(ctx, heading, x, headingY + offset, HEADING_STEP, headingFont, highlight?.label || '#754732');
     textLines(ctx, answer, x, answerY + offset, answerStep, answerFont, INK);
     offset += extraGap;
   }
@@ -330,9 +368,7 @@ export async function createProfileImages(card, { drawStrokes }) {
   frontContext.restore();
 
   const backContext = prepareCanvas(back, backLayout.height);
-  textLines(backContext, backLayout.name, CONTENT.x, backLayout.nameY, BACK_NAME_STEP, backLayout.nameFont, INK);
-  backContext.fillStyle = '#d7bd97';
-  backContext.fillRect(CONTENT.x, backLayout.lineY, CONTENT.width, 2);
+  paintBackHeader(backContext, backLayout);
   paintSections(backContext, backLayout);
   backContext.restore();
   return { front, back };

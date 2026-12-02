@@ -29,6 +29,10 @@ export const PROFILE_LIMITS = Object.freeze({
 const legacyMates = new Set(['flame', 'wiz', 'vini', 'dutti', 'mini', 'inou', 'intoo', 'cloody', 'mmuni', 'inno']);
 export const MAX_PHOTO_LENGTH = 140000;
 export const TRAIT_MAX = 4;
+export const PROFILE_FACE_LABELS = Object.freeze({
+  front: '앞면 · 나의 성향',
+  back: '뒷면 · 자기소개',
+});
 export const PROFILE_TRAITS = Object.freeze([
   { title: '같이 이야기 나누고 싶은 사람', left: '비슷한 관심사', right: '다른 관심사' },
   { title: '일을 맡았을 때', left: '기준에 맞추기', right: '방향을 정하기' },
@@ -39,6 +43,18 @@ export const PROFILE_TRAITS = Object.freeze([
 export function hasProfileTraits(values) {
   return Array.isArray(values) && values.length === PROFILE_TRAITS.length &&
     Array.from(values).every(value => Number.isInteger(value) && value >= 0 && value <= TRAIT_MAX);
+}
+
+const SAMPLE_TRAITS = [
+  [1, 4, 3, 2], [3, 0, 1, 4], [0, 2, 1, 1], [4, 3, 2, 4],
+  [2, 1, 4, 0], [1, 2, 0, 3], [2, 4, 2, 1], [3, 1, 3, 2],
+];
+
+export function profileTraitValues(card) {
+  if (hasProfileTraits(card.traits)) return card.traits;
+  if (card.isTest !== true && card.isDemo !== true) return null;
+  const number = Number(String(card.id ?? '').match(/\d+$/u)?.[0] || 0);
+  return SAMPLE_TRAITS[number % SAMPLE_TRAITS.length];
 }
 
 export function profileSections(card) {
