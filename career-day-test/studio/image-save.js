@@ -1,4 +1,4 @@
-import { createProfileImage } from './profile-image.js?v=portrait-island-2';
+import { createProfileImage } from './profile-image.js?v=postcard-spacing-1';
 
 async function pngBlob(canvas) {
   if (typeof canvas.toBlob === 'function') {
