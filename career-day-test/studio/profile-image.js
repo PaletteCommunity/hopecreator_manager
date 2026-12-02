@@ -6,12 +6,11 @@ const SYSTEM = '"Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
 const DISPLAY = 'HCDisplay, ' + SYSTEM;
 const BODY = 'HCProfileBody, ' + SYSTEM;
 const FONT = {
-  brand: '700 25px ' + SYSTEM,
   name: '800 80px ' + DISPLAY,
-  job: '500 37px ' + BODY,
+  job: '500 34px ' + BODY,
   heading: '800 34px ' + DISPLAY,
-  answer: '500 43px ' + BODY,
-  dopamine: '500 41px ' + BODY,
+  answer: '500 39px ' + BODY,
+  dopamine: '500 39px ' + BODY,
 };
 const PAPER = '#fffdfa';
 const INK = '#302925';
@@ -104,12 +103,17 @@ function textLines(ctx, lines, x, y, spacing, font, color) {
 }
 
 function measure(ctx, card) {
-  const name = linesFor(ctx, card.name, 530, FONT.name);
-  const job = card.jobInterest?.trim() ? linesFor(ctx, card.jobInterest, 530, FONT.job) : [];
+  const name = linesFor(ctx, card.name, 516, FONT.name);
+  const job = card.jobInterest?.trim() ? linesFor(ctx, card.jobInterest, 516, FONT.job) : [];
   const dopamine = card.dopamine?.trim() ? linesFor(ctx, card.dopamine, 552, FONT.dopamine) : [];
-  const titleY = 183;
-  const jobY = titleY + (name.length - 1) * 88 + 64;
-  const identityEnd = Math.max(322, job.length ? jobY + (job.length - 1) * 49 + 36 : jobY - 18);
+  const identityTop = 49;
+  const contentHeight = name.length * 88 + (job.length ? 12 + job.length * 45 : 0);
+  const identityHeight = Math.max(316, contentHeight + 24);
+  const textTop = identityTop + (identityHeight - contentHeight) / 2;
+  const titleY = textTop + 70;
+  const jobY = textTop + name.length * 88 + 12 + 34;
+  const portraitY = identityTop + identityHeight / 2;
+  const identityEnd = identityTop + identityHeight;
   const dopamineY = identityEnd + 8;
   const dopamineHeight = dopamine.length ? 36 + dopamine.length * 51 : 0;
   const heroEnd = dopamineY + dopamineHeight + 28;
@@ -118,38 +122,35 @@ function measure(ctx, card) {
     const theme = SECTION[section.kind];
     const heading = linesFor(ctx, current ? theme.title : section.label, CONTENT.width - 72, FONT.heading);
     const answer = linesFor(ctx, section.value, CONTENT.width - 72, FONT.answer);
-    const height = 22 + heading.length * 43 + 9 + answer.length * 60 + 17;
+    const height = 22 + heading.length * 43 + 8 + answer.length * 55 + 16;
     return { theme, heading, answer, height };
   });
   const bodyStart = heroEnd + 19;
   const height = bodyStart + sections.reduce((sum, section) => sum + section.height + 10, 0) + FRAME.y + 23;
-  return { name, job, dopamine, titleY, jobY, identityEnd, dopamineY, dopamineHeight, heroEnd, sections, bodyStart, height };
+  return { name, job, dopamine, titleY, jobY, portraitY, dopamineY, dopamineHeight, heroEnd, sections, bodyStart, height };
 }
 
 function paintHero(ctx, card, photo, drawStrokes, layout) {
-  const { titleY, jobY, name, job, identityEnd, dopamine, dopamineY, dopamineHeight, heroEnd } = layout;
+  const { titleY, jobY, name, job, portraitY, dopamine, dopamineY, dopamineHeight, heroEnd } = layout;
   const gradient = ctx.createLinearGradient(0, FRAME.y, 0, heroEnd);
   gradient.addColorStop(0, '#ffead9');
   gradient.addColorStop(1, '#fff6ec');
   ctx.fillStyle = gradient;
   ctx.fillRect(FRAME.x, FRAME.y, FRAME.width, heroEnd - FRAME.y);
 
-  const centerX = 778;
-  const centerY = 67 + (identityEnd - 56) / 2;
-  const artSize = 246;
-  circle(ctx, centerX, centerY, 125, '#f9d5b6');
-  circle(ctx, centerX - 10, centerY - 12, 100, '#ffe9d6');
-  circle(ctx, centerX + 121, centerY - 102, 12, '#fffaf1');
-  circle(ctx, centerX - 115, centerY + 85, 7, '#e89d72');
-  const x = centerX - artSize / 2, y = centerY - artSize / 2;
+  const centerX = 776;
+  const artSize = 300;
+  circle(ctx, centerX, portraitY, 151, '#f9d5b6');
+  circle(ctx, centerX - 10, portraitY - 12, 123, '#ffe9d6');
+  circle(ctx, centerX + 140, portraitY - 119, 12, '#fffaf1');
+  circle(ctx, centerX - 132, portraitY + 96, 7, '#e89d72');
+  const x = centerX - artSize / 2, y = portraitY - artSize / 2;
   if (card.strokes?.length) drawStrokes(ctx, card.strokes, artSize, x, y);
   else if (photo) ctx.drawImage(photo, x, y, artSize, artSize);
   else drawFallbackAvatar(ctx, card, artSize, x, y);
 
-  box(ctx, CONTENT.x, 69, 29, 5, 2.5, '#d0633b');
-  textLines(ctx, ['HOPE CREATOR'], CONTENT.x + 42, 83, 1, FONT.brand, '#85533d');
   textLines(ctx, name, CONTENT.x, titleY, 88, FONT.name, INK);
-  textLines(ctx, job, CONTENT.x + 2, jobY, 49, FONT.job, '#6b5348');
+  textLines(ctx, job, CONTENT.x + 2, jobY, 45, FONT.job, '#6b5348');
 
   if (dopamineHeight) {
     box(ctx, CONTENT.x, dopamineY, CONTENT.width, dopamineHeight, 21, '#ffdfbf');
@@ -164,7 +165,7 @@ function paintSections(ctx, layout) {
     if (theme.background) box(ctx, CONTENT.x, top, CONTENT.width, height, 22, theme.background);
     box(ctx, CONTENT.x + 17, top + 32, 7, 22, 3.5, theme.dot);
     textLines(ctx, heading, CONTENT.x + 37, top + 53, 43, FONT.heading, theme.label);
-    textLines(ctx, answer, CONTENT.x + 37, top + 70 + heading.length * 43, 60, FONT.answer, INK);
+    textLines(ctx, answer, CONTENT.x + 37, top + 64 + heading.length * 43, 55, FONT.answer, INK);
     top += height + 10;
   }
 }

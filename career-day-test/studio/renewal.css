@@ -33,10 +33,19 @@
   border-color: #51413635;
 }
 
+#hc-root #editor .group-field {
+  margin: 0 0 10px;
+  grid-template-columns: 90px minmax(0, 1fr);
+  border: 1px solid #e8cdb7;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #fff6ec;
+}
+
 #hc-root #editor .group-field select {
   min-width: 0;
-  min-height: 41px;
-  padding: 6px;
+  min-height: 44px;
+  padding: 6px 9px;
   border: 0;
   background: transparent;
   color: inherit;

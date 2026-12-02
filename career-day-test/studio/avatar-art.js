@@ -10,29 +10,16 @@ export function drawAvatarSilhouette(ctx, size) {
     ctx.fill();
   };
 
-  const shade = ctx.createLinearGradient(0, .19, 0, .83);
-  shade.addColorStop(0, '#ded8d4');
-  shade.addColorStop(1, '#bfb5af');
-  ctx.fillStyle = shade;
+  ctx.fillStyle = '#d1c9c4';
   oval(.23, .55, .093, .053, -.45);
   oval(.76, .47, .058, .095, .62);
   oval(.39, .765, .075, .063, -.14);
   oval(.61, .765, .075, .063, .14);
   oval(.5, .48, .298, .293);
 
-  ctx.fillStyle = '#d2a49f';
-  oval(.352, .522, .038, .018);
-  oval(.648, .522, .038, .018);
-  ctx.fillStyle = '#6b5d58';
-  oval(.416, .462, .018, .023);
-  oval(.584, .462, .018, .023);
-  ctx.strokeStyle = ctx.fillStyle;
-  ctx.lineWidth = .016;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(.474, .514);
-  ctx.quadraticCurveTo(.5, .547, .526, .514);
-  ctx.stroke();
+  ctx.fillStyle = '#796b65';
+  oval(.42, .48, .018, .018);
+  oval(.58, .48, .018, .018);
   ctx.restore();
 }
 
