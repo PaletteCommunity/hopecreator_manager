@@ -357,7 +357,7 @@
   margin: 0;
   padding-left: 10px;
   color: #302925;
-  font: 700 15px/1.4 HCAnswerRound, HCProfileBody, var(--font-body);
+  font: 700 14.5px/1.4 HCAnswerRound, HCProfileBody, var(--font-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
