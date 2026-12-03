@@ -224,7 +224,7 @@ function renderView() {
   concernBoard.classList.toggle('paused', state.paused);
   $('empty-state').hidden = showConcerns || walkers.size > 0;
   $('motion-toggle').hidden = showCards;
-  $('qr-open').hidden = showCards;
+  $('qr-open').hidden = !showWorld;
   $('my-group-view').hidden = !showCards;
   $('motion-toggle').textContent = state.paused ? '▷' : 'Ⅱ'; $('motion-toggle').setAttribute('aria-label', state.paused ? '움직임 켜기' : '움직임 멈추기'); $('motion-toggle').title = state.paused ? '움직임 켜기' : '움직임 멈추기'; $('motion-toggle').setAttribute('aria-pressed', String(state.paused));
   for (const view of views) { $(`${view}-view`).classList.toggle('selected', state.view === view); $(`${view}-view`).setAttribute('aria-pressed', String(state.view === view)); }
