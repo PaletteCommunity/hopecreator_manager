@@ -1,17 +1,16 @@
-#hc-root .card-group-tools {
-  position: absolute;
-  inset: 16px 72px auto auto;
-  z-index: 4;
-}
-
 #hc-root #my-group-view {
   min-height: 44px;
-  padding-inline: 15px;
+  padding: 6px 10px;
+  border-radius: 999px;
   background: #fffdfa;
   color: #963d20;
   border: 1px solid #ddbdab;
-  font: 800 15px var(--font-display);
+  font: 800 13px/1.2 var(--font-display);
+  white-space: nowrap;
 }
+
+#hc-root #my-group-view[hidden],
+#hc-root #qr-open[hidden] { display: none; }
 
 #hc-root #my-group-view[aria-pressed="true"] {
   background: #e96b2e;
@@ -198,7 +197,3 @@
 #hc-root .concern-vote:focus-visible { outline: 2px solid #a0432b; outline-offset: 2px; }
 @media (pointer: coarse) { #hc-root .concern-vote { min-height: 44px; } }
 
-@media (max-width: 390px) {
-  #hc-root .card-group-tools { inset: 72px 12px auto auto; }
-  #hc-root #card-board { padding-block-start: 114px; }
-}

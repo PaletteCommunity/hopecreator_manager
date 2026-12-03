@@ -373,7 +373,7 @@
 
 #hc-root #profile-dialog>.reaction-buttons{position:relative;bottom:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:0 0 auto;gap:6px;min-height:44px;margin:9px 0 0;padding:0;background:transparent;z-index:25}
 #hc-root #profile-dialog>.profile-actions{display:flex;flex:0 0 auto;gap:7px;min-height:44px;margin:8px 0 0;padding:0;background:transparent}
-#hc-root #profile-dialog>.profile-actions[hidden]{display:none}
+#hc-root #profile-dialog>:is(.profile-actions,.reaction-buttons)[hidden]{display:none}
 #hc-root #profile-dialog :where(#close-profile,.reaction-buttons>button,.profile-actions>.button){
   --control-background:#fffdfa;
   --control-border:#e4cbb9;

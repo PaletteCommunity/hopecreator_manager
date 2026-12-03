@@ -25,15 +25,12 @@
 }
 
 #hc-root #editor .editor-face-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   margin: 0 0 9px;
-  color: #543f31;
   font: 800 16px/1.3 var(--font-display);
 }
 
 #hc-root #editor .editor-face-title > span {
+  display: inline-block;
   padding: 3px 8px;
   border-radius: 7px;
   background: #f9e7d5;
@@ -45,6 +42,15 @@
   background: #e6f1eb;
   color: #366457;
 }
+
+#hc-root #editor .editor-face[aria-labelledby="editor-back-title"] .resume-prompt {
+  background: #fbebd7;
+}
+
+#hc-root #editor .editor-face .resume-prompt[for="attempts-input"] { background: #f9edda; }
+#hc-root #editor .editor-face .resume-prompt[for="experience-input"] { background: #f8e4d9; }
+#hc-root #editor .editor-face .resume-prompt[for="bucketList-input"] { background: #efe8f5; }
+#hc-root #editor .editor-face .resume-prompt[for="concern-input"] { background: #e7f0ea; }
 
 #hc-root #editor .resume-top {
   grid-template-columns: clamp(126px, 26vw, 176px) minmax(0, 1fr);

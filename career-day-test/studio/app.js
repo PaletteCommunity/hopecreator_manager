@@ -10,7 +10,7 @@ import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js?v=card-screen-1';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
-import { createOnboarding } from './onboarding.js?v=unlocked-avatar-1';
+import { createOnboarding } from './onboarding.js?v=guide-reopen-1';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
 const $ = id => document.getElementById(id);
@@ -22,7 +22,7 @@ const concernBoard = $('concern-board'), concernNotes = $('concern-notes');
 const SCOPE = `hc-pages-${new URL('../', import.meta.url).pathname}`;
 const KEY = `${SCOPE}-draft`, OWN = `${SCOPE}-own`;
 const GENERATION = `${SCOPE}-generation`;
-const onboarding = createOnboarding($('onboarding-tip'), `${SCOPE}-onboarding`);
+const onboarding = createOnboarding($('onboarding-tip'), `${SCOPE}-onboarding`, $('onboarding-open'));
 let welcomeReady = !isShared, browseTipPending = false;
 const PENS = [
   ['#304b5a', '남색'], ['#ce754a', '주황'], ['#81a9be', '하늘색'], ['#8ba38a', '초록'],
@@ -224,6 +224,8 @@ function renderView() {
   concernBoard.classList.toggle('paused', state.paused);
   $('empty-state').hidden = showConcerns || walkers.size > 0;
   $('motion-toggle').hidden = showCards;
+  $('qr-open').hidden = showCards;
+  $('my-group-view').hidden = !showCards;
   $('motion-toggle').textContent = state.paused ? '▷' : 'Ⅱ'; $('motion-toggle').setAttribute('aria-label', state.paused ? '움직임 켜기' : '움직임 멈추기'); $('motion-toggle').title = state.paused ? '움직임 켜기' : '움직임 멈추기'; $('motion-toggle').setAttribute('aria-pressed', String(state.paused));
   for (const view of views) { $(`${view}-view`).classList.toggle('selected', state.view === view); $(`${view}-view`).setAttribute('aria-pressed', String(state.view === view)); }
   $('world').classList.toggle('paused', state.paused);
@@ -488,13 +490,15 @@ function flipProfile() {
 }
 
 function openProfile(card) {
-  if (!own(card)) finishBrowseTip();
+  const isOwnCard = own(card);
+  if (!isOwnCard) finishBrowseTip();
   stopReactions();
   state.current = card;
-  const kind = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : own(card) ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
+  const kind = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : isOwnCard ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
   $('profile-kind').textContent = kind;
   $('profile-card').replaceChildren(makeProfileFront(card), makeProfileBack(card));
-  $('profile-actions').hidden = !own(card);
+  $('profile-actions').hidden = !isOwnCard;
+  $('reaction-buttons').hidden = isOwnCard;
   $('reaction-stage').replaceChildren();
   showDialog($('profile-dialog'));
   setProfileFace(false);
@@ -529,7 +533,7 @@ async function pollReactions(generation = reactionGeneration) {
 }
 function startReactions(card) { reactionCursor = 'latest'; reactionSeen.clear(); const generation = reactionGeneration; pollReactions(generation); if (!card.isDemo && !card.localOnly) reactionTimer = setInterval(() => { if (!liveConnected()) pollReactions(generation); }, UI.reactionRefreshMs); }
 async function sendReaction(type) {
-  if (reactionBusy || !state.current) return;
+  if (reactionBusy || !state.current || own(state.current)) return;
   if (!state.mine) return toast('내 캐릭터 카드를 먼저 만들어 주세요.');
   if (state.current.isDemo || state.current.localOnly || state.preview) { floatReaction({ type, actor: state.mine }); return; }
   reactionBusy = true;
