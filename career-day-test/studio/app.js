@@ -10,7 +10,7 @@ import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js?v=card-screen-1';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
-import { createOnboarding } from './onboarding.js?v=guide-reopen-1';
+import { createOnboarding } from './onboarding.js?v=step-guide-1';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
 const $ = id => document.getElementById(id);
@@ -22,7 +22,7 @@ const concernBoard = $('concern-board'), concernNotes = $('concern-notes');
 const SCOPE = `hc-pages-${new URL('../', import.meta.url).pathname}`;
 const KEY = `${SCOPE}-draft`, OWN = `${SCOPE}-own`;
 const GENERATION = `${SCOPE}-generation`;
-const onboarding = createOnboarding($('onboarding-tip'), `${SCOPE}-onboarding`, $('onboarding-open'));
+const onboarding = createOnboarding($('onboarding-tip'), `${SCOPE}-onboarding-v2`);
 let welcomeReady = !isShared, browseTipPending = false;
 const PENS = [
   ['#304b5a', '남색'], ['#ce754a', '주황'], ['#81a9be', '하늘색'], ['#8ba38a', '초록'],
@@ -42,16 +42,24 @@ function notice(message) { $('connection-notice').textContent = message; $('conn
 const own = card => card && state.mine && card.id === state.mine.id;
 function showDialog(node) { if (!node.open) node.showModal(); syncOnboarding(); }
 function syncOnboarding() {
-  if (document.querySelector('#profile-dialog[open], #image-save-dialog[open], #character-mode-dialog[open], #photo-dialog[open], #qr-dialog[open]')) return onboarding.show(null);
-  const drawing = $('character-dialog'), editor = $('editor');
-  if (!state.mine && drawing.open) return onboarding.show('drawing', drawing.querySelector('.dialog-header'));
-  if (!state.mine && editor.open) {
-    const step = !isComplete() ? 'fields' : hasAvatar() ? 'save' : 'character';
-    return onboarding.show(step, editor.querySelector('.dialog-header'));
+  if ($('image-save-dialog').open || $('qr-dialog').open) return onboarding.show(null);
+  if ($('profile-dialog').open) {
+    const step = own(state.current) ? 'cardReady' : 'otherCard';
+    return onboarding.show(browseTipPending ? step : null, $('profile-dialog').querySelector('.profile-controls'));
   }
-  if (editor.open || drawing.open) return onboarding.show(null);
-  if (browseTipPending) return onboarding.show('browse', $('island-screen'));
-  onboarding.show(welcomeReady && !state.mine && state.view !== 'concern' ? 'welcome' : null, $('island-screen'));
+  const needsCard = !state.mine || state.mine.localOnly;
+  for (const [id, step] of [['photo-dialog', 'photo'], ['character-dialog', 'drawing'], ['character-mode-dialog', 'choose']]) {
+    const dialog = $(id);
+    if (dialog.open) return onboarding.show(needsCard ? step : null, dialog.querySelector('.dialog-header'));
+  }
+  const editor = $('editor');
+  if (editor.open) {
+    const step = !isComplete() ? 'fields' : hasAvatar() ? 'save' : 'character';
+    return onboarding.show(needsCard ? step : null, editor.querySelector('.dialog-header'));
+  }
+  const island = $('island-screen');
+  if (browseTipPending) return onboarding.show(state.view === 'concern' ? 'concerns' : 'browse', island);
+  onboarding.show(welcomeReady && !state.mine && state.view !== 'concern' ? 'welcome' : null, island);
 }
 function finishBrowseTip() {
   if (!browseTipPending) return;
@@ -374,12 +382,12 @@ async function submit(event) {
   event.preventDefault();
   if (!$('profile-form').reportValidity() || !isComplete()) return;
   if (!hasAvatar()) { toast('내 캐릭터를 먼저 만들어 주세요.'); openCharacterPicker(); return; }
-  const draft = currentDraft(), firstCard = !state.mine; $('submit-profile').disabled = true; $('submit-profile').textContent = '저장 중'; let saved = false;
+  const draft = currentDraft(), firstCard = !state.mine || state.mine.localOnly; $('submit-profile').disabled = true; $('submit-profile').textContent = '저장 중'; let saved = false;
   try { const response = await apiFetch('/api/cards', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(draft) }); const result = await response.json(); if (response.ok) { state.mine = result.card; saved = true; } else if (response.status !== 401 && response.status !== 503) { $('form-error').textContent = result.error || '입력 내용을 확인해 주세요.'; $('form-error').hidden = false; if (response.status === 409) refresh(); return; } }
   catch { /* The full draft remains on this device until a shared save succeeds. */ }
   finally { $('submit-profile').disabled = false; $('submit-profile').textContent = '저장'; }
   if (!saved) state.mine = { ...draft, id: state.mine?.id || `local-${crypto.randomUUID()}`, localOnly: true };
-  browseTipPending ||= firstCard;
+  browseTipPending ||= saved && firstCard;
   refreshSequence++; keep(OWN, state.mine); keep(KEY, { ...draft, baseUpdatedAt: state.mine.updatedAt || editorVersion }); $('editor').close(); renderGallery(true); openProfile(state.mine); toast(saved ? '저장했습니다.' : '이 기기에 임시 저장했습니다.');
   if (saved) await refresh(); else notice('공유 저장은 완료되지 않았습니다. 연결 후 다시 저장해 주세요.');
 }
@@ -491,7 +499,6 @@ function flipProfile() {
 
 function openProfile(card) {
   const isOwnCard = own(card);
-  if (!isOwnCard) finishBrowseTip();
   stopReactions();
   state.current = card;
   const kind = card.isTest ? '테스트 카드' : card.isDemo ? '예시 카드' : isOwnCard ? card.localOnly ? '기기 임시 저장' : '내 카드' : '';
@@ -582,7 +589,7 @@ new ResizeObserver(positionReactions).observe($('profile-viewport'));
 window.visualViewport?.addEventListener('resize', positionReactions);
 for (const view of views) {
   $(`${view}-view`).addEventListener('click', () => {
-    finishBrowseTip();
+    if (state.view === 'concern' && view !== 'concern') finishBrowseTip();
     state.view = view;
     renderView();
     syncOnboarding();

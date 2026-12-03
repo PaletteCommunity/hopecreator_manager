@@ -47,11 +47,6 @@
   background: #fbebd7;
 }
 
-#hc-root #editor .editor-face .resume-prompt[for="attempts-input"] { background: #f9edda; }
-#hc-root #editor .editor-face .resume-prompt[for="experience-input"] { background: #f8e4d9; }
-#hc-root #editor .editor-face .resume-prompt[for="bucketList-input"] { background: #efe8f5; }
-#hc-root #editor .editor-face .resume-prompt[for="concern-input"] { background: #e7f0ea; }
-
 #hc-root #editor .resume-top {
   grid-template-columns: clamp(126px, 26vw, 176px) minmax(0, 1fr);
   gap: 10px;
