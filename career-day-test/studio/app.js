@@ -2,7 +2,7 @@ import * as islandApi from './api-client.js?v=trait-questions-2';
 import { subscribeLive, liveConnected } from './live-client.js?v=career-2027-1';
 import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
-import { CARD_VERSION, GROUPS, isGroup, PROFILE_TRAITS, TRAIT_MAX, TRAITS_VERSION, profileSections, profileTraitValues } from './profile-contract.js?v=card-export-marks-2';
+import { CARD_VERSION, GROUPS, isGroup, PROFILE_TRAITS, TRAIT_MAX, TRAITS_VERSION, profileSections, profileTraitValues } from './profile-contract.js?v=compact-traits-1';
 import { createPhotoCropper } from './photo-crop.js';
 import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=eyes-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
