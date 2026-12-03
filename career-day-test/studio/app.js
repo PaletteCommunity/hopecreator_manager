@@ -10,7 +10,7 @@ import { makeWalker, stepWorld } from './island-motion.js';
 import { createImageSaver } from './image-save.js?v=card-export-marks-2';
 import { createCardBoard } from './card-board.js?v=career-2027-1';
 import { advanceArrival } from './island-arrival.js?v=arrival-guide-1';
-import { createOnboarding } from './onboarding.js?v=step-guide-1';
+import { createOnboarding } from './onboarding.js?v=guide-headings-1';
 
 const { apiFetch, isDeploymentPreview, isShared } = islandApi;
 const $ = id => document.getElementById(id);
