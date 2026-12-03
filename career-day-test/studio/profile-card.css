@@ -107,7 +107,7 @@
 #hc-root #profile-card .face-job {
   margin: 4px 0 0;
   color: #695446;
-  font: 500 14px/1.35 HCProfileBody, var(--font-body);
+  font: 700 14px/1.35 HCAnswerRound, HCProfileBody, var(--font-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -170,7 +170,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   color: #695347;
-  font: 500 12px/1.25 HCProfileBody, var(--font-body);
+  font: 700 12px/1.25 HCAnswerRound, HCProfileBody, var(--font-body);
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
