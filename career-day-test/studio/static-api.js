@@ -1,6 +1,6 @@
 // GitHub Pages UI preview: device-local records, no participant data leaves this browser.
 const storageKey = `hc-pages-${new URL('../', import.meta.url).pathname}-card`;
-import { parseProfile } from './profile-contract.js?v=card-faces-1';
+import { parseProfile } from './profile-contract.js?v=trait-questions-2';
 function load() { try { return JSON.parse(localStorage.getItem(storageKey) || 'null'); } catch { return null; } }
 function json(value, status = 200) { return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } }); }
 export async function apiFetch(resource, init = {}) {
@@ -13,7 +13,10 @@ export async function apiFetch(resource, init = {}) {
         const old = load();
         const now = new Date().toISOString();
         const card = { ...fields, id: old?.id || crypto.randomUUID(), createdAt: old?.createdAt || now, updatedAt: now };
-        if (old?.traits && !fields.traits) card.traits = old.traits;
+        if (old?.traits && (!fields.traits || (old.traitsVersion !== undefined && fields.traitsVersion === undefined))) {
+          card.traits = old.traits;
+          if (old.traitsVersion !== undefined) card.traitsVersion = old.traitsVersion;
+        }
         localStorage.setItem(storageKey, JSON.stringify(card));
         return json({ card });
       }

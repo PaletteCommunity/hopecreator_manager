@@ -179,8 +179,13 @@ async function api(request, env, url, context) {
         ON CONFLICT(owner_hash) DO UPDATE SET
           data = CASE
             WHEN NOT ? THEN json_patch(cards.data, excluded.data)
-            WHEN json_type(excluded.data, '$.traits') IS NULL AND json_type(cards.data, '$.traits') = 'array'
-              THEN json_set(excluded.data, '$.traits', json_extract(cards.data, '$.traits'))
+            WHEN json_type(cards.data, '$.traits') = 'array' AND (
+              json_type(excluded.data, '$.traits') IS NULL OR
+              (json_extract(cards.data, '$.traitsVersion') IS NOT NULL AND json_type(excluded.data, '$.traitsVersion') IS NULL)
+            ) THEN json_patch(excluded.data, json_object(
+              'traits', json_extract(cards.data, '$.traits'),
+              'traitsVersion', json_extract(cards.data, '$.traitsVersion')
+            ))
             ELSE excluded.data END,
           updated_at = excluded.updated_at
         WHERE CASE WHEN ? THEN ? <> '' AND cards.updated_at = ?

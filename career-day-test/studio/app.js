@@ -1,8 +1,8 @@
-import * as islandApi from './api-client.js?v=card-faces-1';
+import * as islandApi from './api-client.js?v=trait-questions-2';
 import { subscribeLive, liveConnected } from './live-client.js?v=career-2027-1';
 import { DEMOS } from './data.js';
 import { UI, FIELDS, REACTIONS } from './ui-config.js?v=career-2027-1';
-import { CARD_VERSION, GROUPS, isGroup, hasProfileTraits, PROFILE_TRAITS, TRAIT_MAX, profileSections, profileTraitValues } from './profile-contract.js?v=card-screen-1';
+import { CARD_VERSION, GROUPS, isGroup, PROFILE_TRAITS, TRAIT_MAX, TRAITS_VERSION, profileSections, profileTraitValues } from './profile-contract.js?v=trait-questions-2';
 import { createPhotoCropper } from './photo-crop.js';
 import { drawAvatarSilhouette, drawFallbackAvatar } from './avatar-art.js?v=eyes-avatar-1';
 import { createConcernNotes } from './concern-notes.js';
@@ -319,6 +319,7 @@ function hasAvatar() { return Boolean(state.avatarPhoto || state.strokes.length)
 function currentDraft() {
   const draft = { profileVersion: CARD_VERSION, group: $('group-input').value, strokes: state.strokes, avatarPhoto: state.avatarPhoto, baseUpdatedAt: editorVersion };
   draft.traits = traitInputs.map(({ range }) => range.valueAsNumber);
+  draft.traitsVersion = TRAITS_VERSION;
   for (const field of FIELDS) draft[field.key] = $(field.id).value.trim();
   return draft;
 }
@@ -356,8 +357,7 @@ function openEditor() {
   for (const field of FIELDS) $(field.id).value = draft[field.key] || '';
   const group = state.mine && draft.baseUpdatedAt !== editorVersion ? state.mine.group : draft.group;
   $('group-input').value = isGroup(group) ? group : '';
-  const savedTraits = hasProfileTraits(draft.traits) ? draft.traits : state.mine?.traits;
-  const traits = hasProfileTraits(savedTraits) ? savedTraits : [];
+  const traits = profileTraitValues(draft) ?? profileTraitValues(state.mine) ?? [];
   traitInputs.forEach(({ range }, index) => { range.value = traits[index] ?? TRAIT_MAX / 2; });
   state.strokes = structuredClone(draft.strokes || []);
   state.avatarPhoto = draft.avatarPhoto || '';

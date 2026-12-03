@@ -1,5 +1,5 @@
 import * as config from './server-config.js';
-import { apiFetch as localFetch } from './static-api.js?v=card-faces-1';
+import { apiFetch as localFetch } from './static-api.js?v=trait-questions-2';
 
 const { API_BASE } = config;
 export const isDeploymentPreview = config.PARTICIPANT_PREVIEW === true;

@@ -29,11 +29,12 @@ export const PROFILE_LIMITS = Object.freeze({
 const legacyMates = new Set(['flame', 'wiz', 'vini', 'dutti', 'mini', 'inou', 'intoo', 'cloody', 'mmuni', 'inno']);
 export const MAX_PHOTO_LENGTH = 140000;
 export const TRAIT_MAX = 4;
+export const TRAITS_VERSION = 2;
 export const PROFILE_TRAITS = Object.freeze([
-  { title: '같이 이야기 나누고 싶은 사람', left: '비슷한 관심사', right: '다른 관심사' },
-  { title: '일을 맡았을 때', left: '기준에 맞추기', right: '방향을 정하기' },
-  { title: '진로 방향을 잡을 때', left: '계획부터', right: '작은 시도부터' },
-  { title: '진로를 탐색할 때', left: '한 직무 깊게', right: '여러 직무 짧게' },
+  { title: '내가 하고 싶은 일은...', left: '내가 잘하는 일', right: '내가 좋아하는 일' },
+  { title: '진로 고민을 나누고 싶은 사람은...', left: '새 관점과 조언을 주는 사람', right: '비슷한 고민을 가지고 공감해주는 사람' },
+  { title: '진로 탐색을 시작할 때...', left: '큰 목표부터 세우기', right: '작은 체험부터 해 보기' },
+  { title: '관심 직무를 알아갈 때...', left: '한 직무를 깊이 파고들기', right: '여러 직무를 폭넓게 살펴보기' },
 ]);
 
 export function hasProfileTraits(values) {
@@ -47,8 +48,10 @@ const SAMPLE_TRAITS = [
 ];
 
 export function profileTraitValues(card) {
-  if (hasProfileTraits(card.traits)) return card.traits;
-  if (card.isTest !== true && card.isDemo !== true) return null;
+  if (!card) return null;
+  const sample = card.isTest === true || card.isDemo === true;
+  if ((sample || card.traitsVersion === TRAITS_VERSION) && hasProfileTraits(card.traits)) return card.traits;
+  if (!sample) return null;
   const number = Number(String(card.id ?? '').match(/\d+$/u)?.[0] || 0);
   return SAMPLE_TRAITS[number % SAMPLE_TRAITS.length];
 }
@@ -89,9 +92,13 @@ export function parseProfile(payload) {
     if (!isGroup(payload.group)) throw Error('A~J 중 내 조를 선택해 주세요.');
     card.profileVersion = CARD_VERSION;
     card.group = payload.group;
-    if (payload.traits !== undefined) {
-      if (!hasProfileTraits(payload.traits)) throw Error('성향 슬라이더 값을 확인해 주세요.');
+    if (payload.traits !== undefined || payload.traitsVersion !== undefined) {
+      if (!hasProfileTraits(payload.traits) ||
+          (payload.traitsVersion !== undefined && payload.traitsVersion !== TRAITS_VERSION)) {
+        throw Error('성향 슬라이더 값을 확인해 주세요.');
+      }
       card.traits = [...payload.traits];
+      if (payload.traitsVersion === TRAITS_VERSION) card.traitsVersion = TRAITS_VERSION;
     }
   } else {
     if (!legacyMates.has(payload.mateId) || !legacyMates.has(payload.aspirationMateId)) throw Error('페이지를 새로고침해 주세요.');
