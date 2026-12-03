@@ -75,7 +75,8 @@
 #hc-root #profile-card.profile-sheet::before,
 #hc-root #profile-card.profile-sheet::after { content: none; }
 #hc-root #profile-card .card-face {
-  padding: clamp(10px, 3.5vw, 17px);
+  --face-padding: clamp(10px, 3.5vw, 17px);
+  padding: var(--face-padding);
   overflow: hidden;
   border-radius: 13px;
   background: #fff9ef;
@@ -308,6 +309,9 @@
   gap: 12px;
   padding: 8px 12px 10px;
   background: #fcf5ed;
+}
+#hc-root #profile-card .card-front > .png-brand-footer {
+  margin: 10px calc(-1 * var(--face-padding)) calc(-1 * var(--face-padding));
 }
 #hc-root #profile-card .png-brand-footer img {
   display: block;

@@ -31,10 +31,10 @@ export const MAX_PHOTO_LENGTH = 140000;
 export const TRAIT_MAX = 4;
 export const TRAITS_VERSION = 2;
 export const PROFILE_TRAITS = Object.freeze([
-  { title: '내가 하고 싶은 일은...', left: '내가 잘하는 일', right: '내가 좋아하는 일' },
-  { title: '진로 고민을 나누고 싶은 사람은...', left: '새 관점과 조언을 주는 사람', right: '비슷한 고민을 가지고 공감해주는 사람' },
-  { title: '진로 탐색을 시작할 때...', left: '큰 목표부터 세우기', right: '작은 체험부터 해 보기' },
-  { title: '관심 직무를 알아갈 때...', left: '한 직무를 깊이 파고들기', right: '여러 직무를 폭넓게 살펴보기' },
+  { title: '내가 하고 싶은 일은', left: '내가 잘하는 일', right: '내가 좋아하는 일' },
+  { title: '진로 고민을 나누고 싶은 사람은', left: '새로운 관점을 주는 사람', right: '고민에 공감해주는 사람' },
+  { title: '진로 탐색을 시작할 때', left: '큰 목표부터 세우기', right: '작은 체험부터 해 보기' },
+  { title: '관심 직무를 알아갈 때', left: '한 직무를 깊이 파고들기', right: '여러 직무를 폭넓게 살펴보기' },
 ]);
 
 export function hasProfileTraits(values) {

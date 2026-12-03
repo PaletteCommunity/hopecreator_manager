@@ -52,7 +52,7 @@ async function captureFace(render, card, face, width) {
       doc.getElementById('profile-front').hidden = face !== 'front';
       doc.getElementById('profile-back').hidden = face !== 'back';
       const currentFace = doc.getElementById('profile-' + face);
-      if (face === 'back') await addBrandFooter(currentFace);
+      await addBrandFooter(currentFace);
       // The hidden face can need its font for the first time in the cloned document.
       if (doc.fonts) {
         const paragraphs = Array.from(currentFace.querySelectorAll('.story-text'), p => p.textContent).join(' ');
