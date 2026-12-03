@@ -301,6 +301,19 @@
   margin: 0;
   padding: 11px clamp(12px, 4vw, 20px) 14px;
 }
+#hc-root #profile-card .png-brand-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 12px 10px;
+  background: #fcf5ed;
+}
+#hc-root #profile-card .png-brand-footer img {
+  display: block;
+  height: 26px;
+  width: auto;
+}
 #hc-root #profile-card .story-block {
   --story-heading: #984a31;
   --story-mark: #d47857;

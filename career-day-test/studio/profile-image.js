@@ -1,6 +1,25 @@
 const TARGET_WIDTH = 1080;
 const MAX_CANVAS_SIDE = 4096;
 const MAX_CANVAS_PIXELS = 4_000_000;
+const EXPORT_BRANDS = [
+  ['footer-hope-studio.png', '스마일게이트 희망스튜디오'],
+  ['footer-palette.png', '팔레트'],
+];
+
+async function addBrandFooter(face) {
+  const doc = face.ownerDocument;
+  const footer = doc.createElement('footer');
+  footer.className = 'png-brand-footer';
+  face.append(footer);
+  await Promise.all(EXPORT_BRANDS.map(async ([file, alt]) => {
+    const logo = doc.createElement('img');
+    logo.alt = alt;
+    logo.src = new URL('./assets/' + file, import.meta.url).href;
+    footer.append(logo);
+    try { await logo.decode(); } catch { logo.remove(); }
+  }));
+  if (!footer.childElementCount) footer.remove();
+}
 
 async function loadCapture() {
   // The pinned browser build is loaded only when a participant saves a card.
@@ -33,6 +52,7 @@ async function captureFace(render, card, face, width) {
       doc.getElementById('profile-front').hidden = face !== 'front';
       doc.getElementById('profile-back').hidden = face !== 'back';
       const currentFace = doc.getElementById('profile-' + face);
+      if (face === 'back') await addBrandFooter(currentFace);
       // The hidden face can need its font for the first time in the cloned document.
       if (doc.fonts) {
         const paragraphs = Array.from(currentFace.querySelectorAll('.story-text'), p => p.textContent).join(' ');

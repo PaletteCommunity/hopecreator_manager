@@ -13,7 +13,7 @@ export const QUESTIONS = Object.freeze({
 });
 const PROFILE_TITLES = {
   dopamine: '요즘 나의 도파민',
-  attempts: '요즘의 몰입',
+  attempts: '몰입해서 배우는 것',
   experience: '2026년의 성장 경험',
   bucketList: '2027년 진로 버킷리스트',
   concern: '함께 나누고 싶은 진로 고민',
