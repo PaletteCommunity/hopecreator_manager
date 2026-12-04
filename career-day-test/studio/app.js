@@ -172,7 +172,7 @@ function renderGallery(animateNew = false) {
   const profiles = cards();
   let arriving = 0;
   $('avatars').replaceChildren();
-  $('empty-state').textContent = isShared && !profiles.length ? '아직 등록된 카드가 없습니다.' : '';
+  $('empty-state').textContent = isShared && hasGallerySnapshot && !profiles.length ? '아직 등록된 카드가 없습니다.' : '';
   for (const [index, card] of profiles.entries()) {
     const button = el('button', `avatar-button${own(card) ? ' mine' : ''}`); button.type = 'button'; button.setAttribute('aria-label', `${card.isDemo ? '예시 ' : ''}${card.name}의 카드 보기`);
     if (isGroup(card.group)) { button.classList.add('has-group'); button.style.setProperty('--team-badge', GROUPS[card.group]); }
@@ -253,6 +253,8 @@ function walk(time) {
 }
 const hadLegacyProfile = isShared && !!(stored(OWN) || stored(KEY));
 let refreshSequence = 0, lastSharedRefresh = 0, liveRefreshTimer = null;
+let resolveInitialCards;
+export const initialCardsReady = new Promise(resolve => { resolveInitialCards = resolve; });
 function applyIslandGeneration(generation, serverCard) {
   if (!isShared || !Number.isSafeInteger(generation)) return;
   const previous = stored(GENERATION);
@@ -279,9 +281,14 @@ async function refresh() {
     if (isShared && state.current && !state.current.localOnly && !data.cards.some(c => c.id === state.current.id)) { closeProfile(); state.current = null; toast('삭제된 카드입니다.'); }
     if (isDeploymentPreview) notice('공유 기능 준비 중 · 이 기기에서만 테스트할 수 있습니다.');
     else notice(isShared ? '' : '기기별 테스트 · 다른 기기와 카드·반응은 공유되지 않습니다.');
-    const key = JSON.stringify([state.cards, state.mine]); if (refresh.key !== key) { refresh.key = key; renderGallery(hasGallerySnapshot); }
+    const animateNew = hasGallerySnapshot;
     hasGallerySnapshot = true;
-  } catch { notice('연결을 확인하지 못했습니다.'); }
+    const key = JSON.stringify([state.cards, state.mine]); if (refresh.key !== key) { refresh.key = key; renderGallery(animateNew); }
+  } catch {
+    if (sequence === refreshSequence) notice('연결을 확인하지 못했습니다.');
+  } finally {
+    if (sequence === refreshSequence) resolveInitialCards();
+  }
 }
 
 let editorVersion = '';
