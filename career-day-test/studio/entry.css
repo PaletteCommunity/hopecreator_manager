@@ -5,8 +5,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: #fff8ef;
-  color: #382c23;
+  background: #f18b57;
+  color: #2e1c13;
   text-align: center;
 }
 
@@ -25,24 +25,35 @@ html:has(#site-loading:not([hidden])) { overflow: hidden; }
 }
 
 .site-loading-title {
-  font: 800 clamp(20px, 6vw, 30px)/1.25 var(--font-display);
-}
-
-.site-loading-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #725745;
-  font: 700 14px/1.4 HCAnswerRound, var(--font-body);
+  font: 800 clamp(28px, 7vw, 38px)/1.25 var(--font-display);
 }
 
 .site-loading-spinner {
   width: 15px;
   height: 15px;
-  border: 2px solid #eed2bc;
-  border-top-color: #dc6630;
+  border: 2px solid #86402145;
+  border-top-color: #6b2e15;
   border-radius: 50%;
   animation: site-loading-spin .8s linear infinite;
+}
+
+.site-loading-brands {
+  position: absolute;
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: #fff9ef;
+}
+
+.site-loading-brands img {
+  display: block;
+  width: auto;
+  height: 27px;
 }
 
 @keyframes site-loading-spin {
